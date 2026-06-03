@@ -1,0 +1,2441 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testownik R3</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; min-height: 100vh; }
+
+/* EKRANY */
+#ekran-start, #ekran-quiz, #ekran-koniec { max-width: 860px; margin: 0 auto; padding: 20px; }
+#ekran-start  { text-align: center; padding-top: 50px; }
+#ekran-koniec { text-align: center; padding-top: 60px; }
+
+/* START */
+#ekran-start h1 { font-size: 2rem; color: #1a365d; margin-bottom: 6px; }
+#ekran-start > p { color: #4a5568; margin-bottom: 22px; font-size: 1rem; }
+.start-form { background: #fff; border-radius: 12px; padding: 24px 28px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08); display: inline-block;
+  text-align: left; min-width: 340px; margin-bottom: 18px; }
+.start-form label { display: block; font-size: .88rem; color: #4a5568; margin-bottom: 4px; margin-top: 14px; }
+.start-form label:first-child { margin-top: 0; }
+.start-form input[type=number] { width: 100%; padding: 8px 12px; border: 2px solid #e2e8f0;
+  border-radius: 6px; font-size: 1rem; color: #2d3748; }
+.start-form input[type=number]:focus { outline: none; border-color: #2b6cb0; }
+.info-box { background: #ebf4ff; border-left: 3px solid #2b6cb0; border-radius: 6px;
+  padding: 10px 14px; font-size: .82rem; color: #2c5282; margin-top: 14px; line-height: 1.5; }
+.btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+.btn-start { background: #2b6cb0; color: #fff; border: none; padding: 12px 40px;
+  font-size: 1rem; border-radius: 8px; cursor: pointer; }
+.btn-start:hover { background: #2c5282; }
+.btn-dups { background: #fff; color: #744210; border: 2px solid #d69e2e;
+  padding: 12px 22px; font-size: 1rem; border-radius: 8px; cursor: pointer; }
+.btn-dups:hover { background: #fefcbf; }
+.btn-csv { background: #fff; color: #276749; border: 2px solid #38a169;
+  padding: 12px 22px; font-size: 1rem; border-radius: 8px; cursor: pointer; }
+.btn-csv:hover { background: #f0fff4; }
+
+/* QUIZ TOP BAR */
+.top-bar { background: #fff; border-radius: 10px; padding: 10px 16px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.07); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pasek-wrap { flex: 1; min-width: 120px; }
+.pasek-bg   { background: #e2e8f0; border-radius: 999px; height: 7px; }
+.pasek-fill { background: #38a169; height: 7px; border-radius: 999px; transition: width .4s; }
+.lbl-opanowane { font-size: .8rem; color: #718096; margin-top: 3px; }
+.lbl-kolejka   { font-size: .8rem; color: #718096; white-space: nowrap; }
+.lbl-meta      { font-size: .78rem; color: #a0aec0; text-align: right; white-space: nowrap; }
+
+/* KARTA */
+.karta { background: #fff; border-radius: 12px; padding: 26px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.08); margin-bottom: 16px; }
+.tresc-pytania { font-size: 1.05rem; color: #1a202c; line-height: 1.65; }
+.tresc-pytania img { max-width: 100%; height: auto; margin-top: 12px; border-radius: 6px; display: block; }
+.tresc-pytania p { margin-bottom: 6px; }
+.odpowiedzi { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+.btn-odp { display: flex; align-items: center; gap: 12px; background: #f7fafc;
+  border: 2px solid #e2e8f0; border-radius: 8px; padding: 11px 15px; cursor: pointer;
+  font-size: 1rem; color: #2d3748; text-align: left; width: 100%;
+  transition: border-color .15s, background .15s; }
+.btn-odp:hover:not(:disabled) { border-color: #2b6cb0; background: #ebf4ff; }
+.litera { min-width: 30px; height: 30px; border-radius: 50%; background: #e2e8f0;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .85rem; color: #4a5568; flex-shrink: 0; }
+.btn-odp.poprawna { border-color: #38a169; background: #f0fff4; }
+.btn-odp.poprawna .litera { background: #38a169; color: #fff; }
+.btn-odp.zla      { border-color: #e53e3e; background: #fff5f5; }
+.btn-odp.zla .litera { background: #e53e3e; color: #fff; }
+.btn-odp:disabled { cursor: default; }
+.feedback { margin-top: 13px; font-weight: 600; font-size: .98rem; padding: 10px 14px; border-radius: 6px; }
+.feedback.ok  { background: #f0fff4; color: #276749; }
+.feedback.nok { background: #fff5f5; color: #9b2c2c; }
+.wraca-info   { font-size: .82rem; color: #9b2c2c; margin-top: 4px; }
+.nav { display: flex; justify-content: flex-end; margin-top: 6px; }
+.btn-dalej { background: #2b6cb0; color: #fff; border: none; padding: 10px 28px;
+  border-radius: 8px; font-size: 1rem; cursor: pointer; }
+.btn-dalej:disabled { background: #a0aec0; cursor: default; }
+
+/* KONIEC */
+.kolko { width: 150px; height: 150px; border-radius: 50%; border: 8px solid #38a169;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 20px; }
+.kolko-liczba { font-size: 2.4rem; font-weight: 700; color: #38a169; }
+.kolko-sub    { font-size: .9rem; color: #718096; }
+#ekran-koniec h2 { color: #276749; margin-bottom: 10px; }
+#ekran-koniec p  { color: #4a5568; margin-bottom: 24px; }
+.btn-restart { background: #2b6cb0; color: #fff; border: none; padding: 12px 32px;
+  font-size: 1rem; border-radius: 8px; cursor: pointer; }
+
+/* MODAL DUPLIKATOW */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; align-items: flex-start; justify-content: center;
+  z-index: 1000; padding: 30px 10px; overflow-y: auto; }
+.modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 980px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.25); padding: 28px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modal-header h2 { font-size: 1.2rem; color: #1a365d; }
+.btn-zamknij { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #718096; padding: 0 4px; }
+.modal-search { width: 100%; padding: 9px 14px; border: 2px solid #e2e8f0; border-radius: 8px;
+  font-size: .95rem; margin-bottom: 16px; }
+.modal-search:focus { outline: none; border-color: #2b6cb0; }
+.modal-stats { font-size: .85rem; color: #718096; margin-bottom: 12px; }
+.dup-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.dup-table th { background: #f7fafc; color: #4a5568; font-weight: 600;
+  padding: 9px 12px; text-align: left; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; }
+.dup-table td { padding: 9px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+.dup-table tr:hover td { background: #f7fafc; }
+.badge-sesja { display: inline-block; background: #ebf4ff; color: #2c5282;
+  border-radius: 4px; padding: 2px 7px; font-size: .78rem; margin: 2px 3px 2px 0; white-space: nowrap; }
+.badge-count { display: inline-block; background: #744210; color: #fff;
+  border-radius: 999px; padding: 1px 8px; font-size: .78rem; font-weight: 700; margin-left: 4px; }
+.badge-count.c2 { background: #c05621; }
+.badge-count.c3 { background: #9b2c2c; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ===== START ===== -->
+<div id="ekran-start">
+  <h1>Testownik R3</h1>
+  <p id="stat-pytania">Ladowanie...</p>
+
+  <div class="start-form">
+    <label for="inp-n">Ile razy kazde pytanie ma sie pojawic na start?</label>
+    <input type="number" id="inp-n" value="2" min="1" max="20">
+    <label for="inp-x">O ile powtorzen zwiekszyc pytanie po blednej odpowiedzi?</label>
+    <input type="number" id="inp-x" value="2" min="1" max="10">
+    <div class="info-box">
+      Pytania z bledna odpowiedzia wracaja do kolejki.<br>
+      Sesja konczy sie gdy poprawnie odpowiesz na wszystkie pytania wymagana liczbe razy.
+    </div>
+  </div>
+
+  <br>
+  <div class="btn-row">
+    <button class="btn-start" onclick="startQuiz()">Rozpocznij sesje</button>
+    <button class="btn-dups" onclick="pokazDuplikaty()">&#128203; Duplikaty (<span id="lbl-dup-count">0</span>)</button>
+    <button class="btn-csv" onclick="pobierzCsv()">&#128196; Pobierz CSV</button>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="ekran-quiz" style="display:none">
+  <div class="top-bar">
+    <div class="pasek-wrap">
+      <div class="pasek-bg"><div class="pasek-fill" id="pasek" style="width:0%"></div></div>
+      <div class="lbl-opanowane" id="lbl-opanowane">Opanowane: 0 / 0</div>
+    </div>
+    <div class="lbl-kolejka" id="lbl-kolejka">Kolejka: 0</div>
+    <div class="lbl-meta" id="lbl-meta"></div>
+  </div>
+  <div class="karta">
+    <div class="tresc-pytania" id="tresc-pyt"></div>
+    <div class="odpowiedzi" id="odp-lista"></div>
+    <div id="feedback" class="feedback" style="display:none"></div>
+    <div id="wraca-info" class="wraca-info" style="display:none"></div>
+  </div>
+  <div class="nav">
+    <button class="btn-dalej" id="btn-dalej" onclick="nastepne()" disabled>Dalej &rarr;</button>
+  </div>
+</div>
+
+<!-- ===== KONIEC ===== -->
+<div id="ekran-koniec" style="display:none">
+  <div class="kolko">
+    <span class="kolko-liczba" id="kon-liczba">0</span>
+    <span class="kolko-sub">pytan</span>
+  </div>
+  <h2>Brawo! Sesja zakonczona!</h2>
+  <p id="kon-opis"></p>
+  <button class="btn-restart" onclick="restartStart()">Nowa sesja</button>
+</div>
+
+<!-- ===== MODAL DUPLIKATY ===== -->
+<div id="modal-dup" class="modal-overlay hidden" onclick="if(event.target===this)zamknijModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Duplikaty pytan miedzy sesjami</h2>
+      <button class="btn-zamknij" onclick="zamknijModal()">&times;</button>
+    </div>
+    <input class="modal-search" type="text" id="dup-search"
+      placeholder="Szukaj w tresci pytania..." oninput="filtrujDuplikaty()">
+    <div class="modal-stats" id="dup-stats"></div>
+    <div style="overflow-x:auto">
+      <table class="dup-table" id="dup-table">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>TreĹ›Ä‡ pytania</th>
+            <th style="width:80px; text-align:center">Sesje</th>
+            <th>WystÄ…pienia (sesja : nr pytania)</th>
+          </tr>
+        </thead>
+        <tbody id="dup-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>const PYTANIA = [
+  { zrodlo:"r3_czerwiec_2020", numer:1, pytanie:"<p>W celu zmniejszenia skutków stresu odsadzonych prosiąt należy</p>", odpowiedzi:[
+    {tekst:"zabrać jednocześnie cały miot od lochy.",poprawna:false},
+    {tekst:"zabrać lochę z kojca i pozostawić w nim prosięta przez 10 do 14 dni.",poprawna:true},
+    {tekst:"najpierw odsadzić prosięta najsilniejsze, a po kilku dniach pozostałe.",poprawna:false},
+    {tekst:"najpierw odłączyć prosięta najcięższe, potem średnie, a na końcu najlżejsze.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:2, pytanie:"<p>W okresie dojrzewania zbóż silny wiatr i krótkotrwały, intensywny deszcz mogą powodować</p>", odpowiedzi:[
+    {tekst:"wyleganie źdźbłowe roślin.",poprawna:true},
+    {tekst:"równomierne dojrzewanie ziarna.",poprawna:false},
+    {tekst:"zahamowanie wzrostu pędu głównego.",poprawna:false},
+    {tekst:"ograniczenie porastania ziarna w kłosach.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:3, pytanie:"<p>Proces uszlachetniania materiału siewnego, przedstawiony na ilustracji, stosuje się w przygotowaniu do siewu nasion<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_ilustracja.png\"></p>", odpowiedzi:[
+    {tekst:"buraka.",poprawna:true},
+    {tekst:"rzepaku.",poprawna:false},
+    {tekst:"koniczyny.",poprawna:false},
+    {tekst:"kukurydzy.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:4, pytanie:"<p>Narzędziem uprawowym zastępującym pracę pługa jest</p>", odpowiedzi:[
+    {tekst:"kultywator podorywkowy.",poprawna:true},
+    {tekst:"agregat doprawiający glebę.",poprawna:false},
+    {tekst:"brona aktywna z wałem kruszącym.",poprawna:false},
+    {tekst:"kultywator z zębami sprężynowymi.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:5, pytanie:"<p>Kolczyk przedstawiony na ilustracji przeznaczony jest do identyfikacji<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_kolczyk.png\"></p>", odpowiedzi:[
+    {tekst:"owiec.",poprawna:false},
+    {tekst:"bydła.",poprawna:false},
+    {tekst:"świń.",poprawna:true},
+    {tekst:"kóz.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:6, pytanie:"<p>Pokazana na ilustracjach maszyna służy do<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_maszyna2.png\"></p>", odpowiedzi:[
+    {tekst:"cięcia słomy na sieczkę.",poprawna:false},
+    {tekst:"gniecenia ziarna na płatki.",poprawna:true},
+    {tekst:"siekania pasz objętościowych.",poprawna:false},
+    {tekst:"mieszania komponentów pasz.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:7, pytanie:"<p>Przegląd techniczny instalacji solarnej powinno się przeprowadzać raz na</p>", odpowiedzi:[
+    {tekst:"pół roku.",poprawna:false},
+    {tekst:"rok.",poprawna:true},
+    {tekst:"dwa lata.",poprawna:false},
+    {tekst:"pięć lat.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:8, pytanie:"<p>Wskaż magazyn zbożowy, w którym zachowane są normy przechowywania ziarna pszenicy.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabele.png\"></p>", odpowiedzi:[
+    {tekst:"A.",poprawna:false},
+    {tekst:"B.",poprawna:false},
+    {tekst:"C.",poprawna:false},
+    {tekst:"D.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:9, pytanie:"<p>W uprawie rzepaku ozimego obornik można stosować pod orkę</p>", odpowiedzi:[
+    {tekst:"wiosenną.",poprawna:false},
+    {tekst:"odwrotkę.",poprawna:false},
+    {tekst:"przedsiewną.",poprawna:true},
+    {tekst:"przedzimową.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:10, pytanie:"<p>Przepływ wody w poidłach dla prosiąt po odsadzeniu, przy prawidłowo wyregulowanej instalacji wodnej, powinien wynosić<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela19.png\"></p>", odpowiedzi:[
+    {tekst:"&lt; 0,5 l/min",poprawna:false},
+    {tekst:"0,5 ÷ 0,8 l/min",poprawna:true},
+    {tekst:"0,9 ÷ 1,2 l/min",poprawna:false},
+    {tekst:"&gt; 4 l/min",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:11, pytanie:"<p>Silosy zbożowe należy lokalizować od płyty gnojowej w odległości <span style=\"text-decoration: underline;\"><strong>nie mniejszej niż</strong></span><br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_schemat2.png\"></p>", odpowiedzi:[
+    {tekst:"5 m",poprawna:true},
+    {tekst:"10 m",poprawna:false},
+    {tekst:"15 m",poprawna:false},
+    {tekst:"50 m",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:12, pytanie:"<p>Głębokość siewu nasion kukurydzy zależy od</p>", odpowiedzi:[
+    {tekst:"kierunku użytkowania.",poprawna:false},
+    {tekst:"typu hodowlanego odmiany.",poprawna:false},
+    {tekst:"klasy wczesności uprawianej odmiany.",poprawna:false},
+    {tekst:"zwięzłości gleby i stanu jej uwilgotnienia.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:13, pytanie:"<p>Na podstawie danych zawartych w tabeli wybierz mieszankę pełnoporcjową dla kurcząt brojlerów na I okres tuczu.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela15.png\"></p>", odpowiedzi:[
+    {tekst:"Pre-DJ",poprawna:false},
+    {tekst:"DKM-1",poprawna:false},
+    {tekst:"DKA-Starter",poprawna:true},
+    {tekst:"DKA-Grower",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:14, pytanie:"<p>Oblicz zapotrzebowanie na azot, na 1 ha uprawy pszenicy chlebowej odmiany Owacja, zakładając uzyskanie plonu na poziomie 9,0 t/ha.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela12.png\"></p>", odpowiedzi:[
+    {tekst:"99 kg",poprawna:false},
+    {tekst:"180 kg",poprawna:false},
+    {tekst:"216 kg",poprawna:false},
+    {tekst:"270 kg",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:15, pytanie:"<p>Nawożenie obornikiem można stosować bezpośrednio przed uprawą</p>", odpowiedzi:[
+    {tekst:"bobiku.",poprawna:false},
+    {tekst:"lucerny.",poprawna:false},
+    {tekst:"peluszki.",poprawna:false},
+    {tekst:"kukurydzy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:16, pytanie:"<p>Charakterystyczne zachowanie się samicy w obecności samca: przysiadanie, unoszenie ogona, oddawanie niewielkich ilości moczu i uwidocznienie sromu (tzw. „błyskanie” sromem), to objawy rui u</p>", odpowiedzi:[
+    {tekst:"kozy.",poprawna:false},
+    {tekst:"lochy.",poprawna:false},
+    {tekst:"krowy.",poprawna:false},
+    {tekst:"klaczy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:17, pytanie:"<p>Najbardziej mrozoodpornym zbożem ozimym jest</p>", odpowiedzi:[
+    {tekst:"żyto.",poprawna:true},
+    {tekst:"pszenica.",poprawna:false},
+    {tekst:"jęczmień.",poprawna:false},
+    {tekst:"pszenżyto.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:18, pytanie:"<p>Przedstawiony na ilustracjach szkodnik rzepaku to<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_szkodnik2.png\"></p>", odpowiedzi:[
+    {tekst:"pchełka rzepakowa.",poprawna:false},
+    {tekst:"chowacz podobnik.",poprawna:true},
+    {tekst:"słodyszek rzepakowy.",poprawna:false},
+    {tekst:"pryszczarek kapustnik.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:19, pytanie:"<p>Na podstawie przedstawionego schematu organizacji żywienia koni, oblicz ile kilogramów siana należy podać sześciu koniom na ostatni odpas, jeśli dzienna dawka siana wynosi 30 kg/szt.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela17.png\"></p>", odpowiedzi:[
+    {tekst:"5 kg",poprawna:false},
+    {tekst:"6 kg",poprawna:false},
+    {tekst:"30 kg",poprawna:false},
+    {tekst:"36 kg",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:20, pytanie:"<p>Dobierz z tabeli pestycyd do zwalczania chwastu przedstawionego na ilustracji.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_chwast.png\"></p>", odpowiedzi:[
+    {tekst:"Axial 50 EC",poprawna:false},
+    {tekst:"Jenot 100 EC",poprawna:false},
+    {tekst:"Orkan 330 SL",poprawna:false},
+    {tekst:"Herbistar 200 EC",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:21, pytanie:"<p>W celu zapobiegania zatruciom pokarmowym ludzi i zwierząt po spożyciu roślin, na których wykonano zabiegi chemicznej ochrony, wymagane jest</p>", odpowiedzi:[
+    {tekst:"zachowanie okresu karencji.",poprawna:true},
+    {tekst:"zachowanie okresu prewencji.",poprawna:false},
+    {tekst:"stosowanie rotacji pestycydów.",poprawna:false},
+    {tekst:"stosowanie pestycydów systemicznych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:22, pytanie:"<p>Na podstawie danych zawartych w tabeli oblicz koszt środków ochrony roślin zastosowanych w produkcji jęczmienia jarego na powierzchni uprawy 5 ha.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela14.png\"></p>", odpowiedzi:[
+    {tekst:"118,20 zł",poprawna:false},
+    {tekst:"338,00 zł",poprawna:false},
+    {tekst:"591,00 zł",poprawna:true},
+    {tekst:"1 690,00 zł",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:23, pytanie:"<p>Wskaż, w którym pomieszczeniu zachowane są optymalne warunki temperatury i wilgotności dla tuczników.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela18.png\"></p>", odpowiedzi:[
+    {tekst:"A.",poprawna:false},
+    {tekst:"B.",poprawna:false},
+    {tekst:"C.",poprawna:true},
+    {tekst:"D.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:24, pytanie:"<p>Oblicz maksymalną liczbę kur nieśnych utrzymywanych w systemie podłogowym w kurniku o wymiarach 50 x 15 m, jeśli obsada wynosi max. 9 szt./m<sup>2</sup>.</p>", odpowiedzi:[
+    {tekst:"450 szt.",poprawna:false},
+    {tekst:"750 szt.",poprawna:false},
+    {tekst:"3 750 szt.",poprawna:false},
+    {tekst:"6 750 szt.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:25, pytanie:"<p>Chwytak przedstawiony na ilustracji przeznaczony jest do załadunku<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_chwytak.png\"></p>", odpowiedzi:[
+    {tekst:"kiszonki z kukurydzy.",poprawna:false},
+    {tekst:"balotów sześciennych.",poprawna:false},
+    {tekst:"ziemniaków i buraków.",poprawna:true},
+    {tekst:"balotów cylindrycznych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:26, pytanie:"<p>W klatkowym systemie utrzymania kur niosek, niejednorodne rozdrobnienie mieszanki treściwej, w której jest zbyt duży udział drobnej frakcji, może spowodować</p>", odpowiedzi:[
+    {tekst:"zmniejszenie spożycia paszy.",poprawna:true},
+    {tekst:"zmniejszenie ilości pyłów w kurniku.",poprawna:false},
+    {tekst:"zwiększenie poziomu spożycia wody.",poprawna:false},
+    {tekst:"poprawę rozwoju żołądka mięśniowego.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:27, pytanie:"<p>Kiszonka z całych roślin kukurydzy jest paszą</p>", odpowiedzi:[
+    {tekst:"treściwą białkową.",poprawna:false},
+    {tekst:"objętościową suchą.",poprawna:false},
+    {tekst:"objętościową soczystą.",poprawna:true},
+    {tekst:"treściwą węglowodanową.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:28, pytanie:"<p>Powierzchnia zbiornika chłodzącego, która wchodzi w bezpośredni kontakt z mlekiem pochodzącym z udoju, powinna być wykonana</p>", odpowiedzi:[
+    {tekst:"z żeliwa.",poprawna:false},
+    {tekst:"z mosiądzu.",poprawna:false},
+    {tekst:"ze stali nierdzewnej.",poprawna:true},
+    {tekst:"z pianki poliuretanowej.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:29, pytanie:"<p>Na schemacie szkieletu ptaka strzałką oznaczono<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_schemat.png\"></p>", odpowiedzi:[
+    {tekst:"kość udową.",poprawna:false},
+    {tekst:"kość kruczą.",poprawna:true},
+    {tekst:"grzebień mostka.",poprawna:false},
+    {tekst:"kość ramieniową.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:30, pytanie:"<p>Na podstawie przedstawionego fragmentu kalendarza pokryć i wycieleń, ustal optymalny termin zasuszenia krowy pokrytej 2 marca.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela16.png\"></p>", odpowiedzi:[
+    {tekst:"2 stycznia.",poprawna:false},
+    {tekst:"11 października.",poprawna:true},
+    {tekst:"27 listopada.",poprawna:false},
+    {tekst:"11 grudnia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:31, pytanie:"<p>Końcowym produktem trawienia białka w jelicie cienkim u zwierząt monogastrycznych są</p>", odpowiedzi:[
+    {tekst:"polipeptydy.",poprawna:false},
+    {tekst:"cukry proste.",poprawna:false},
+    {tekst:"aminokwasy.",poprawna:true},
+    {tekst:"kwasy tłuszczowe.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:32, pytanie:"<p>Masa początkowa bukata w danej klasie wiekowej i produkcyjnej jest równa 85 kg. Masa końcowa wynosi 450 kg. Średni czas trwania danego typu opasu wynosi 12 miesięcy. Oblicz dobowe przyrosty masy ciała.</p>", odpowiedzi:[
+    {tekst:"600 g",poprawna:false},
+    {tekst:"750 g",poprawna:false},
+    {tekst:"800 g",poprawna:false},
+    {tekst:"1 000 g",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:33, pytanie:"<p>Podczas prac polowych w celu zwiększenia siły uciągu ciągnika należy</p>", odpowiedzi:[
+    {tekst:"dociążyć koła napędowe.",poprawna:true},
+    {tekst:"zastosować wąskie opony.",poprawna:false},
+    {tekst:"zwiększyć ciśnienie w oponach.",poprawna:false},
+    {tekst:"zwiększyć prędkość jazdy agregatu.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:34, pytanie:"<p>Rośliną wymagającą co najmniej czteroletniej przerwy w uprawie na tym samym polu jest</p>", odpowiedzi:[
+    {tekst:"żyto.",poprawna:false},
+    {tekst:"kukurydza.",poprawna:false},
+    {tekst:"pszenica ozima.",poprawna:false},
+    {tekst:"burak pastewny.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:35, pytanie:"<p>Przy sprzedaży do rzeźni bydło powinno posiadać</p>", odpowiedzi:[
+    {tekst:"świadectwa urodzenia.",poprawna:false},
+    {tekst:"indywidualne paszporty.",poprawna:true},
+    {tekst:"ocenę użytkowości mięsnej.",poprawna:false},
+    {tekst:"udokumentowane pochodzenie.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:36, pytanie:"<p>Które zboże jare ma największe wymagania wodne i najmniejsze wymagania glebowe?</p>", odpowiedzi:[
+    {tekst:"Proso.",poprawna:false},
+    {tekst:"Owies.",poprawna:true},
+    {tekst:"Pszenica.",poprawna:false},
+    {tekst:"Jęczmień.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:37, pytanie:"<p>Na podstawie danych z tabeli wskaż preparat, który należy zastosować przed zbiorem rzepaku, w celu przyśpieszenia dojrzewania nasion.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_tabela13.png\"></p>", odpowiedzi:[
+    {tekst:"Inazuma 130 WG",poprawna:false},
+    {tekst:"Navigator 360 SL",poprawna:false},
+    {tekst:"Agristar 250 SC",poprawna:false},
+    {tekst:"Reglone 200 SL",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:38, pytanie:"<p>Owcę w typie użytkowym kożuchowym przedstawia ilustracja<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_owce.png\"></p>", odpowiedzi:[
+    {tekst:"A.",poprawna:false},
+    {tekst:"B.",poprawna:false},
+    {tekst:"C.",poprawna:true},
+    {tekst:"D.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:39, pytanie:"<p>W kopcu tradycyjnym, przeznaczonym do zimowego przechowywania ziemniaków, do uformowania warstwy oznaczonej literą <strong>X</strong> należy użyć<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2020 - kwalifikacje w zawodzie_files/rl3_kopiec.png\"></p>", odpowiedzi:[
+    {tekst:"ziemi.",poprawna:false},
+    {tekst:"słomy żytniej.",poprawna:true},
+    {tekst:"agrowłókniny.",poprawna:false},
+    {tekst:"folii osłonowej.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2020", numer:40, pytanie:"<p>Kozy rasy burskiej użytkuje się w kierunku</p>", odpowiedzi:[
+    {tekst:"mięsnym.",poprawna:true},
+    {tekst:"mlecznym.",poprawna:false},
+    {tekst:"wełnistym.",poprawna:false},
+    {tekst:"puchowym.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:1, pytanie:"<p>Prędkość ruchu powietrza w pomieszczeniach dla warchlaków w okresie letnim powinna wynosić<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_tabela65.png\"></p>", odpowiedzi:[
+    {tekst:"0,15 m/sek",poprawna:false},
+    {tekst:"0,20 m/sek",poprawna:false},
+    {tekst:"0,30 m/sek",poprawna:true},
+    {tekst:"0,40 m/sek",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:2, pytanie:"<p>O wadliwym działaniu sieci drenarskiej świadczy</p>", odpowiedzi:[
+    {tekst:"szybkie obsychanie gleby wiosną.",poprawna:false},
+    {tekst:"wypływanie z wylotu drenarskiego przejrzystej, czystej wody.",poprawna:false},
+    {tekst:"intensywny odpływ wody z wylotów drenarskich w czasie obfitego deszczu.",poprawna:false},
+    {tekst:"brak lub niewielki odpływ wody z wylotów drenarskich w czasie obfitego deszczu.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:3, pytanie:"<p>Na podstawie <em>Założeń produkcyjnych tuczu mlecznego koźląt</em> oblicz zapotrzebowanie na mleko dla grupy 30 koźląt w tuczu mlecznym.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_tabela64.png\"></p>", odpowiedzi:[
+    {tekst:"1 800 litrów.",poprawna:false},
+    {tekst:"3 600 litrów.",poprawna:true},
+    {tekst:"7 200 litrów.",poprawna:false},
+    {tekst:"14 400 litrów.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:4, pytanie:"<p>Przedstawiony zestaw przeznaczony jest do oznaczenia w mleku<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_zestaw2.png\"></p>", odpowiedzi:[
+    {tekst:"jednostek białka.",poprawna:false},
+    {tekst:"obecności bakterii.",poprawna:false},
+    {tekst:"zawartości substancji hamujących.",poprawna:false},
+    {tekst:"obecności komórek somatycznych.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:5, pytanie:"<p>Głównym składnikiem pokarmowym w ziarnie zbóż są</p>", odpowiedzi:[
+    {tekst:"białka.",poprawna:false},
+    {tekst:"tłuszcze.",poprawna:false},
+    {tekst:"witaminy.",poprawna:false},
+    {tekst:"węglowodany.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:6, pytanie:"<p>Największą zawartość skrobi powinny mieć ziemniaki przeznaczone do produkcji</p>", odpowiedzi:[
+    {tekst:"frytek.",poprawna:false},
+    {tekst:"chipsów.",poprawna:false},
+    {tekst:"suszu ziemniaczanego.",poprawna:false},
+    {tekst:"krochmalu ziemniaczanego.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:7, pytanie:"<p>Oblicz, ile ton kiszonki z kukurydzy można zmagazynować w silosie o wymiarach 2 m x10 m x 36 m, jeżeli 1 m<sup>3</sup> kiszonki z kukurydzy waży 0,6 tony.</p>", odpowiedzi:[
+    {tekst:"432 t",poprawna:true},
+    {tekst:"600 t",poprawna:false},
+    {tekst:"720 t",poprawna:false},
+    {tekst:"1 200 t",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:8, pytanie:"<p>Mięsny kierunek użytkowania reprezentują rasy zwierząt gospodarskich wymienione w grupie<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_tabela63.png\"></p>", odpowiedzi:[
+    {tekst:"I",poprawna:false},
+    {tekst:"II",poprawna:false},
+    {tekst:"III",poprawna:true},
+    {tekst:"IV",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:9, pytanie:"<p>Przygotowując do prac polowych ciągnik, który wcześniej pracował w transporcie, należy wyposażyć go w</p>", odpowiedzi:[
+    {tekst:"wąskie opony i obniżyć ciśnienie.",poprawna:false},
+    {tekst:"szerokie opony i obniżyć cienienie.",poprawna:true},
+    {tekst:"wąskie opony i podwyższyć ciśnienie.",poprawna:false},
+    {tekst:"szerokie opony i podwyższyć ciśnienie.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:10, pytanie:"<p>Wystąpienie w pryzmie ziarna zbóż groźnych dla bezpieczeństwa żywności mykotoksyn, może być spowodowane</p>", odpowiedzi:[
+    {tekst:"stosowaniem w uprawie tradycyjnego płodozmianu.",poprawna:false},
+    {tekst:"uprawą odmian zbóż o wysokiej odporności na fuzariozę kłosów.",poprawna:false},
+    {tekst:"zawilgoceniem ziarna i wzrostem jego temperatury powyżej 25°C.",poprawna:true},
+    {tekst:"spadkiem wilgotności ziarna poniżej 15% i obniżeniem temperatury poniżej 10°C.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:11, pytanie:"<p>Do współpracy z pielnikiem w międzyrzędziach o szerokości 45 cm należy zastosować ciągnik o rozstawie kół</p>", odpowiedzi:[
+    {tekst:"125 cm",poprawna:false},
+    {tekst:"135 cm",poprawna:true},
+    {tekst:"150 cm",poprawna:false},
+    {tekst:"170 cm",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:12, pytanie:"<p>W uprawie pszenicy ozimej, w fazach rozwojowych oznaczonych na rysunku literami X i Y, można wykonać zabieg<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_rysunek2.png\"></p>", odpowiedzi:[
+    {tekst:"dolistnego nawożenia mikronawozami.",poprawna:false},
+    {tekst:"nawożenia fosforowego i potasowego.",poprawna:false},
+    {tekst:"bronowania pielęgnacyjnego.",poprawna:true},
+    {tekst:"stosowania retardantów.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:13, pytanie:"<p>Pierwszym zabiegiem wykonywanym u prosiąt po porodzie jest</p>", odpowiedzi:[
+    {tekst:"kastracja knurków.",poprawna:false},
+    {tekst:"przycinanie kiełków.",poprawna:false},
+    {tekst:"podanie preparatu żelazowego.",poprawna:false},
+    {tekst:"skrócenie i dezynfekcja pępowiny.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:14, pytanie:"<p>Opisane zachowanie oraz wygląd krowy wskazują na wystąpienie<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_ramka7.png\"></p>", odpowiedzi:[
+    {tekst:"wzdęcia żwacza.",poprawna:true},
+    {tekst:"choroby motyliczej.",poprawna:false},
+    {tekst:"tężyczki pastwiskowej.",poprawna:false},
+    {tekst:"niestrawności zasadowej.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:15, pytanie:"<p>Pokazane na rysunku urządzenie służy do<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_urzadzenie6.png\"></p>", odpowiedzi:[
+    {tekst:"wydzielenia kojczyka dla prosiąt ssących.",poprawna:false},
+    {tekst:"dzielenia powierzchni pastwiska na kwatery dla opasów.",poprawna:false},
+    {tekst:"dzielenia powierzchni owczarni na sektory technologiczne.",poprawna:true},
+    {tekst:"wydzielenia powierzchni dla źrebiąt w biegalni dla klaczy karmiących.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:16, pytanie:"<p>Prawidłową wysokość ogłowienia buraków cukrowych przeznaczonych do sprzedaży przedstawia ilustracja numer<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_ilustracje.png\"></p>", odpowiedzi:[
+    {tekst:"I",poprawna:false},
+    {tekst:"II",poprawna:true},
+    {tekst:"III",poprawna:false},
+    {tekst:"IV",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:17, pytanie:"<p>Hodowca tuczników, z siedzibą stada na terenie obszaru zapowietrzonego, po dokonaniu uboju gospodarskiego obowiązany jest zgłosić zdarzenie do<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_ramka6.png\"></p>", odpowiedzi:[
+    {tekst:"Powiatowego Lekarza Weterynarii w terminie 14 dni.",poprawna:false},
+    {tekst:"Kierownika Biura Powiatowego ARiMR w terminie 24 godzin.",poprawna:true},
+    {tekst:"Powiatowego Lekarza Weterynarii nie później niż w dniu uboju.",poprawna:false},
+    {tekst:"Kierownika Biura Powiatowego ARiMR do 7 dni od zaistnienia zdarzenia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:18, pytanie:"<p>W ochronie roślin, stosowanie zdrowego i czystego materiału siewnego w celu ograniczenia występowania chorób, należy do metod</p>", odpowiedzi:[
+    {tekst:"agrotechnicznych.",poprawna:true},
+    {tekst:"mechanicznych.",poprawna:false},
+    {tekst:"biologicznych.",poprawna:false},
+    {tekst:"hodowlanych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:19, pytanie:"<p>Spadek temperatury poniżej -20°C, przy braku pokrywy śnieżnej, powoduje w zasiewach rzepaku ozimego straty na skutek</p>", odpowiedzi:[
+    {tekst:"wymarzania.",poprawna:true},
+    {tekst:"wysmalania.",poprawna:false},
+    {tekst:"wymakania.",poprawna:false},
+    {tekst:"wyprzenia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:20, pytanie:"<p>Do czyszczenia na sucho roślin okopowych przeznaczonych na pasze służą</p>", odpowiedzi:[
+    {tekst:"płuczki bębnowe.",poprawna:false},
+    {tekst:"kolumny parnikowe.",poprawna:false},
+    {tekst:"otrząsaczo-siekacze.",poprawna:true},
+    {tekst:"rozdrabniacze bijakowe.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:21, pytanie:"<p>Najlepszym przedplonem w uprawie rzepaku ozimego jest</p>", odpowiedzi:[
+    {tekst:"rzepak jary.",poprawna:false},
+    {tekst:"pszenica jara.",poprawna:false},
+    {tekst:"burak cukrowy.",poprawna:false},
+    {tekst:"jęczmień ozimy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:22, pytanie:"<p>Siew nasion zbóż ozimych należy wykonać</p>", odpowiedzi:[
+    {tekst:"po 6 – 8 tygodniach od wykonania orki siewnej i zastosowania wału Campbella.",poprawna:false},
+    {tekst:"w pierwszym tygodniu po wykonaniu orki siewnej.",poprawna:false},
+    {tekst:"po 2–3 tygodniach od wykonania orki siewnej.",poprawna:true},
+    {tekst:"bezpośrednio po orce siewnej.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:23, pytanie:"<p>Przy produkcji sianokiszonki w balotach, do zbioru zielonki należy zastosować</p>", odpowiedzi:[
+    {tekst:"przyczepę zbierającą.",poprawna:false},
+    {tekst:"sieczkarnię polową.",poprawna:false},
+    {tekst:"prasę silosującą.",poprawna:false},
+    {tekst:"prasę zwijającą.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:24, pytanie:"<p>Ilustracja przedstawia świnię rasy<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_swinia.png\"></p>", odpowiedzi:[
+    {tekst:"duroc.",poprawna:false},
+    {tekst:"hampshire.",poprawna:true},
+    {tekst:"złotnickiej pstrej.",poprawna:false},
+    {tekst:"wielkiej białej polskiej.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:25, pytanie:"<p>Po wykonaniu oprysku środkami chemicznej ochrony roślin pozostałość cieczy roboczej należy</p>", odpowiedzi:[
+    {tekst:"wylać na gruntach oddalonych od przebywania ludzi i zwierząt.",poprawna:false},
+    {tekst:"rozcieńczyć wodą i zużyć na polu gdzie wykonywano zabieg.",poprawna:true},
+    {tekst:"zlać do szczelnego naczynia i zwrócić sprzedawcy.",poprawna:false},
+    {tekst:"przekazać innemu użytkownikowi.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:26, pytanie:"<p>Materiałem, z którego wykonuje się obudowy skrzyń biegów ciągników rolniczych, jest</p>", odpowiedzi:[
+    {tekst:"surówka.",poprawna:false},
+    {tekst:"staliwo.",poprawna:false},
+    {tekst:"żeliwo.",poprawna:true},
+    {tekst:"stal.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:27, pytanie:"<p>Na podstawie danych zawartych w tabeli wskaż mikroelement, którego niedobór w glebie może spowodować największy spadek plonu wymienionych zbóż.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_tabela60.png\"></p>", odpowiedzi:[
+    {tekst:"Mangan.",poprawna:false},
+    {tekst:"Żelazo.",poprawna:false},
+    {tekst:"Miedź.",poprawna:true},
+    {tekst:"Bor.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:28, pytanie:"<p>Oznaczona numerem <strong>2</strong> partia ciała konia to<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_kon3.png\"></p>", odpowiedzi:[
+    {tekst:"kłąb.",poprawna:false},
+    {tekst:"pęcina.",poprawna:false},
+    {tekst:"kolano.",poprawna:false},
+    {tekst:"lędźwie.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:29, pytanie:"<p>Na ilustracji pokazano sposób<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_ilustracja2.png\"></p>", odpowiedzi:[
+    {tekst:"pomocy przy trudnych porodach.",poprawna:false},
+    {tekst:"poskromienia jałówki przy korekcji racic.",poprawna:false},
+    {tekst:"korygowania karpiowatości grzbietu w okresie wzrostu zwierzęcia.",poprawna:false},
+    {tekst:"przygotowywania zwierząt wystawowych do trzymania głowy na wysokości grzbietu.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:30, pytanie:"<p>Na podstawie instrukcji oblicz, ile wapna hydratyzowanego należy użyć do przygotowania 4 litrów mleczka wapiennego, potrzebnego do dezynfekcji kojca dla cieląt.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_instrukcja2.png\"></p>", odpowiedzi:[
+    {tekst:"200 g",poprawna:false},
+    {tekst:"400 g",poprawna:false},
+    {tekst:"600 g",poprawna:false},
+    {tekst:"800 g",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:31, pytanie:"<p>Tucznik przyrósł 80 kg w okresie 100 dni tuczu. Pobrał w tym czasie 250 kilogramów mieszanki pełnoporcjowej. Oblicz średnie zużycie paszy na 1 kilogram masy ciała tucznika.</p>", odpowiedzi:[
+    {tekst:"1,25 kg",poprawna:false},
+    {tekst:"2,50 kg",poprawna:false},
+    {tekst:"3,13 kg",poprawna:true},
+    {tekst:"3,50 kg",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:32, pytanie:"<p>Wiosną na łąkach kośnych położonych na glebach torfowych, w celu usunięcia z gleby zbędnego powietrza i regeneracji systemów korzeniowych traw, należy wykonać</p>", odpowiedzi:[
+    {tekst:"wałowanie.",poprawna:true},
+    {tekst:"włókowanie.",poprawna:false},
+    {tekst:"orkę wiosenną.",poprawna:false},
+    {tekst:"orkę melioracyjną.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:33, pytanie:"<p>Określ, na którą pozycję należy nastawić zasuwę rozsiewacza nawozów, żeby przy prędkości 12 km/h uzyskać dawkę wysiewu 400 kg.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_tabela62.png\"></p>", odpowiedzi:[
+    {tekst:"47,5",poprawna:false},
+    {tekst:"49",poprawna:true},
+    {tekst:"50,5",poprawna:false},
+    {tekst:"53",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:34, pytanie:"<p>Rolą czerwonych krwinek jest</p>", odpowiedzi:[
+    {tekst:"zwiększenie krzepliwości krwi.",poprawna:false},
+    {tekst:"transport tlenu z płuc do komórek.",poprawna:true},
+    {tekst:"obrona organizmu przed bakteriami chorobotwórczymi.",poprawna:false},
+    {tekst:"transport składników pokarmowych do komórek mięśniowych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:35, pytanie:"<p>Wskaż ustawienie dźwigni skrzyni przekładniowej siewnika przy wysiewie żyta w ilości 155 kg/ha.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_tabela66.png\"></p>", odpowiedzi:[
+    {tekst:"B-3",poprawna:false},
+    {tekst:"B-4",poprawna:true},
+    {tekst:"B-5",poprawna:false},
+    {tekst:"C-1",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:36, pytanie:"<p>Uszeregowane zboża według kryterium, od najwyższych do najniższych wymagań glebowych, przedstawia wariant<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_tabela61.png\"></p>", odpowiedzi:[
+    {tekst:"I",poprawna:false},
+    {tekst:"II",poprawna:false},
+    {tekst:"III",poprawna:true},
+    {tekst:"IV",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:37, pytanie:"<p>W ekologicznym chowie owiec można stosować</p>", odpowiedzi:[
+    {tekst:"pasze stymulujące wzrost i wydajność.",poprawna:false},
+    {tekst:"syntetyczne zamienniki pasz naturalnych.",poprawna:false},
+    {tekst:"pasze uzyskane z roślin genetycznie modyfikowanych.",poprawna:false},
+    {tekst:"zielonkę i siano pozyskane z naturalnych łąk i pastwisk.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:38, pytanie:"<p>Jeśli w uprawie buraków cukrowych termin zastosowania obornika zbiega się z zabiegiem wapnowania, to należy</p>", odpowiedzi:[
+    {tekst:"wykonać oba zabiegi jednocześnie.",poprawna:false},
+    {tekst:"bezpośrednio po nawożeniu obornikiem zastosować nawozy wapniowe.",poprawna:false},
+    {tekst:"wykonać wapnowanie i po upływie co najmniej 2 tygodni, zastosować obornik.",poprawna:true},
+    {tekst:"wymieszać nawozy wapniowe i fosforowe i po 4 tygodniach wykonać nawożenie obornikiem.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:39, pytanie:"<p>Szkodnik zbóż przedstawiony na ilustracji, to<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2021 - kwalifikacje w zawodzie_files/r3_szkodnik6.png\"></p>", odpowiedzi:[
+    {tekst:"wciornastek.",poprawna:false},
+    {tekst:"skrzypionka.",poprawna:true},
+    {tekst:"ploniarka.",poprawna:false},
+    {tekst:"mszyca.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2021", numer:40, pytanie:"<p>Miodowy zapach ziarna zbóż w magazynie wskazuje na</p>", odpowiedzi:[
+    {tekst:"porażenie śniecią cuchnącą.",poprawna:false},
+    {tekst:"nieprawidłowy proces suszenia.",poprawna:false},
+    {tekst:"zachodzący proces fermentacji.",poprawna:false},
+    {tekst:"obecność rozkruszka mącznego.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:1, pytanie:"<p>Szkodnik przedstawiony na ilustracji to<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_szkodnik4.png\"></p>", odpowiedzi:[
+    {tekst:"mątwik ziemniaczany.",poprawna:false},
+    {tekst:"chowacz czterozębny.",poprawna:false},
+    {tekst:"skrzypionka.",poprawna:false},
+    {tekst:"drutowiec.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:2, pytanie:"<p>Automatyczne poidła dzwonowe przeznaczone są do pojenia</p>", odpowiedzi:[
+    {tekst:"drobiu.",poprawna:true},
+    {tekst:"bydła.",poprawna:false},
+    {tekst:"owiec.",poprawna:false},
+    {tekst:"koni.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:3, pytanie:"<p>Nasiona przedstawione na ilustracji należą do pasz<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_nasiona.png\"></p>", odpowiedzi:[
+    {tekst:"objętościowych suchych.",poprawna:false},
+    {tekst:"objętościowych soczystych.",poprawna:false},
+    {tekst:"treściwych niskobiałkowych.",poprawna:false},
+    {tekst:"treściwych wysokobiałkowych.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:4, pytanie:"<p>Przedstawiona kolejność następujących po sobie zespołów uprawek poprzedza siew<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_schemat10.png\"></p>", odpowiedzi:[
+    {tekst:"żyta.",poprawna:false},
+    {tekst:"owsa.",poprawna:true},
+    {tekst:"pszenicy ozimej.",poprawna:false},
+    {tekst:"rzepaku ozimego.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:5, pytanie:"<p>Oblicz, jaką ilość azotu należy zastosować w uprawie 1 hektara kukurydzy na kiszonkę z całych roślin, jeżeli przewidywany plon zielonki wynosi 40 t/ha?<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_tabela67.png\"></p>", odpowiedzi:[
+    {tekst:"52 kg/ha",poprawna:false},
+    {tekst:"140 kg/ha",poprawna:true},
+    {tekst:"252 kg/ha",poprawna:false},
+    {tekst:"560 kg/ha",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:6, pytanie:"<p>Kolczyk przedstawiony na ilustracji przeznaczony jest do oznakowania<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_kolczyk3.png\"></p>", odpowiedzi:[
+    {tekst:"trzody chlewnej.",poprawna:false},
+    {tekst:"owiec.",poprawna:true},
+    {tekst:"bydła.",poprawna:false},
+    {tekst:"kóz.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:7, pytanie:"<p>Który wariant zapewnia optymalne warunki podkiełkowania sadzeniaków?<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_tabela68.png\"></p>", odpowiedzi:[
+    {tekst:"Wariant I.",poprawna:true},
+    {tekst:"Wariant II.",poprawna:false},
+    {tekst:"Wariant III.",poprawna:false},
+    {tekst:"Wariant IV.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:8, pytanie:"<p>W celu ograniczenia strat ziemniaków powodowanych przez choroby okresu przechowywania należy</p>", odpowiedzi:[
+    {tekst:"uprawiać ziemniaki na glebach zwięzłych i gliniastych.",poprawna:false},
+    {tekst:"bezpośrednio po zbiorze okrywać przesortowane bulwy folią i ziemią.",poprawna:false},
+    {tekst:"zbiór przeprowadzać w warunkach suchych i przy temperaturze powyżej 10°C.",poprawna:true},
+    {tekst:"okrywać kopce warstwą słomy o grubości około 10 cm oraz warstwą ziemi o grubości 5 cm.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:9, pytanie:"<p>Gleby piaszczysto-gliniaste o odczynie lekko kwaśnym są odpowiednie do uprawy</p>", odpowiedzi:[
+    {tekst:"lucerny.",poprawna:false},
+    {tekst:"ziemniaków.",poprawna:true},
+    {tekst:"buraków cukrowych.",poprawna:false},
+    {tekst:"koniczyny czerwonej.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:10, pytanie:"<p>Wiatr odgrywa pozytywną rolę przede wszystkim w okresie kwitnienia</p>", odpowiedzi:[
+    {tekst:"żyta.",poprawna:true},
+    {tekst:"owsa.",poprawna:false},
+    {tekst:"pszenicy.",poprawna:false},
+    {tekst:"jęczmienia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:11, pytanie:"<p>Na opakowaniu jaj przeznaczonych do sprzedaży strzałka wskazuje oznaczenie<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_jaja.png\"></p>", odpowiedzi:[
+    {tekst:"klasy wagowej.",poprawna:true},
+    {tekst:"logo producenta.",poprawna:false},
+    {tekst:"klasy jakościowej.",poprawna:false},
+    {tekst:"systemu chowu niosek.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:12, pytanie:"<p>Zdrowym, dorosłym koniom należy podawać ziarno owsa</p>", odpowiedzi:[
+    {tekst:"moczone przez 3 – 4 dni.",poprawna:false},
+    {tekst:"po ześrutowaniu.",poprawna:false},
+    {tekst:"gniecione.",poprawna:false},
+    {tekst:"w całości.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:13, pytanie:"<p>Ilustracja przedstawia kury rasy<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_kury2.png\"></p>", odpowiedzi:[
+    {tekst:"Zielononóżka kuropatwiana.",poprawna:false},
+    {tekst:"Rhode Island Red.",poprawna:false},
+    {tekst:"Leghorn.",poprawna:false},
+    {tekst:"Polbar.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:14, pytanie:"<p>Celem otoczkowania nasion buraków cukrowych jest</p>", odpowiedzi:[
+    {tekst:"opóźnienie wschodów.",poprawna:false},
+    {tekst:"przyspieszenie okresu wykonania przerywki.",poprawna:false},
+    {tekst:"możliwość zastosowania siewu precyzyjnego.",poprawna:true},
+    {tekst:"zwiększenie ilości pestycydów wprowadzanych do gleby.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:15, pytanie:"<p>Tuleja o barwie żółtopomarańczowej, przedstawiona na ilustracji, została wykonana<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_tuleja.png\"></p>", odpowiedzi:[
+    {tekst:"ze stali.",poprawna:false},
+    {tekst:"z żeliwa.",poprawna:false},
+    {tekst:"ze staliwa.",poprawna:false},
+    {tekst:"z mosiądzu.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:16, pytanie:"<p>Źrebięta od klaczy odsadza się w wieku</p>", odpowiedzi:[
+    {tekst:"3 miesięcy.",poprawna:false},
+    {tekst:"6 miesięcy.",poprawna:true},
+    {tekst:"9 miesięcy.",poprawna:false},
+    {tekst:"12 miesięcy.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:17, pytanie:"<p>Laboratoryjna ocena wartości siewnej nasion obejmuje oznaczenie</p>", odpowiedzi:[
+    {tekst:"barwy i kształtu.",poprawna:false},
+    {tekst:"wielkości nasion.",poprawna:false},
+    {tekst:"stopnia kwalifikacji.",poprawna:false},
+    {tekst:"zdolności kiełkowania.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:18, pytanie:"<p>Pokazane na ilustracji koło nosowe założono krowie w celu<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_kolo.png\"></p>", odpowiedzi:[
+    {tekst:"pomocy w sortowaniu pasz objętościowych ze stołu paszowego.",poprawna:false},
+    {tekst:"przeciwdziałania wydmuchiwaniu mieszanek sypkich z koryt.",poprawna:false},
+    {tekst:"ochrony śluzawicy przed urazami mechanicznymi.",poprawna:false},
+    {tekst:"zabezpieczenia przed samozdajaniem.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:19, pytanie:"<p>Przedstawione na ilustracji zmiany, występujące na młodych liściach kukurydzy, wskazują na niedobór<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_zmiany2.png\"></p>", odpowiedzi:[
+    {tekst:"azotu.",poprawna:false},
+    {tekst:"potasu.",poprawna:false},
+    {tekst:"fosforu.",poprawna:true},
+    {tekst:"magnezu.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:20, pytanie:"<p>Najkorzystniejszym przedplonem dla kukurydzy uprawianej, jako plon wtóry jest</p>", odpowiedzi:[
+    {tekst:"jęczmień jary.",poprawna:false},
+    {tekst:"rzepak ozimy.",poprawna:false},
+    {tekst:"pszenica ozima.",poprawna:false},
+    {tekst:"żyto poplonowe.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:21, pytanie:"<p>Sianokiszonkę z traw owiniętą w baloty pierwszego czerwca można przeznaczyć do skarmiania zwierząt</p>", odpowiedzi:[
+    {tekst:"bezpośrednio po owinięciu folią.",poprawna:false},
+    {tekst:"około 6 tygodni po sporządzeniu.",poprawna:true},
+    {tekst:"dopiero w okresie żywienia zimowego.",poprawna:false},
+    {tekst:"po dwóch tygodniach po sporządzeniu.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:22, pytanie:"<p>Przy sprzedaży ziarna pszenicy do młyna, wadą dyskwalifikującą jest</p>", odpowiedzi:[
+    {tekst:"obecność żywych szkodników.",poprawna:true},
+    {tekst:"mechaniczne czyszczenie ziarna.",poprawna:false},
+    {tekst:"przewietrzanie zboża w trakcie przechowywania.",poprawna:false},
+    {tekst:"przechowywanie zboża przez rok bez dostępu powietrza.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:23, pytanie:"<p>Ilustracja przedstawia owcę w typie użytkowym<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_owca2.png\"></p>", odpowiedzi:[
+    {tekst:"kożuchowym.",poprawna:false},
+    {tekst:"wełnistym.",poprawna:false},
+    {tekst:"mlecznym.",poprawna:true},
+    {tekst:"mięsnym.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:24, pytanie:"<p>Wiosną, w celu przyspieszenia rozpoczęcia wegetacji ozimin najlepiej zastosować nawożenie azotowe w postaci</p>", odpowiedzi:[
+    {tekst:"mocznika.",poprawna:false},
+    {tekst:"siarczanu amonu.",poprawna:false},
+    {tekst:"saletry amonowej.",poprawna:true},
+    {tekst:"superfosfatu pojedynczego.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:25, pytanie:"<p>Skuteczną metodą zwalczania wołka zbożowego w napełnionym silosie jest</p>", odpowiedzi:[
+    {tekst:"dezynfekcja pomieszczenia.",poprawna:false},
+    {tekst:"zastosowanie karmnika deratyzacyjnego.",poprawna:false},
+    {tekst:"zwiększenie temperatury przechowywania.",poprawna:false},
+    {tekst:"fumigacja magazynu środkiem do dezynsekcji zbóż.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:26, pytanie:"<p>Rozstaw kół w ciągniku, przeznaczonym do zabiegów pielęgnacyjnych wykonywanych w uprawie buraków o szerokości międzyrzędzi 45 cm, powinien wynosić</p>", odpowiedzi:[
+    {tekst:"125 cm",poprawna:false},
+    {tekst:"135 cm",poprawna:true},
+    {tekst:"145 cm",poprawna:false},
+    {tekst:"155 cm",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:27, pytanie:"<p>Najlepsze warunki dobrostanu krów mlecznych zapewnia obora</p>", odpowiedzi:[
+    {tekst:"wolnostanowiskowa na głębokiej ściółce.",poprawna:true},
+    {tekst:"wolnostanowiskowa bezściołowa.",poprawna:false},
+    {tekst:"stanowiskowa na płytkiej ściółce.",poprawna:false},
+    {tekst:"uwięziowa bezściołowa.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:28, pytanie:"<p>Najmniejsze wymagania glebowe wśród roślin motylkowatych drobnonasiennych posiadają</p>", odpowiedzi:[
+    {tekst:"seradela i lucerna.",poprawna:false},
+    {tekst:"komonica i seradela.",poprawna:true},
+    {tekst:"seradela i koniczyna czerwona.",poprawna:false},
+    {tekst:"komonica i koniczyna czerwona.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:29, pytanie:"<p>W rolnictwie dyrektywę azotanową stosuje się w celu</p>", odpowiedzi:[
+    {tekst:"ochrony wód gruntowych.",poprawna:true},
+    {tekst:"poprawy jakości produktów zwierzęcych.",poprawna:false},
+    {tekst:"zachowania dobrostanu zwierząt gospodarskich.",poprawna:false},
+    {tekst:"zmniejszenia emisji szkodliwych gazów w budynkach inwentarskich.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:30, pytanie:"<p>Na schemacie czaszki ogiera literą X oznaczono<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_schemat11.png\"></p>", odpowiedzi:[
+    {tekst:"kły.",poprawna:false},
+    {tekst:"siekacze.",poprawna:false},
+    {tekst:"zęby trzonowe.",poprawna:true},
+    {tekst:"zęby przedtrzonowe.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:31, pytanie:"<p>Przed rozpoczęciem wybierania gnojowicy ze zbiornika należy ją</p>", odpowiedzi:[
+    {tekst:"rozcieńczyć.",poprawna:false},
+    {tekst:"ujednorodnić.",poprawna:true},
+    {tekst:"napowietrzyć.",poprawna:false},
+    {tekst:"oczyścić z części stałych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:32, pytanie:"<p>Zapotrzebowanie pokarmowe lochy karmiącej zależy od</p>", odpowiedzi:[
+    {tekst:"długości okresu laktacji.",poprawna:false},
+    {tekst:"częstotliwości oproszeń.",poprawna:false},
+    {tekst:"technologii żywienia.",poprawna:false},
+    {tekst:"liczebności miotu.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:33, pytanie:"<p>Określ optymalną temperaturę dla lochy w laktacji przebywającej w kojcu porodowym.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_tabela69.png\"></p>", odpowiedzi:[
+    {tekst:"12°C",poprawna:false},
+    {tekst:"15°C",poprawna:false},
+    {tekst:"20°C",poprawna:true},
+    {tekst:"28°C",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:34, pytanie:"<p>Mechaniczne zwalczanie chwastów w uprawie pszenicy jarej należy wykonać w fazie</p>", odpowiedzi:[
+    {tekst:"krzewienia.",poprawna:true},
+    {tekst:"strzelania w źdźbło.",poprawna:false},
+    {tekst:"krzewienia i strzelania w źdźbło.",poprawna:false},
+    {tekst:"strzelania w źdźbło do początku kłoszenia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:35, pytanie:"<p>Wysokość położenia belki opryskiwacza nad opryskiwaną powierzchnią zależy od</p>", odpowiedzi:[
+    {tekst:"szerokości roboczej belki.",poprawna:false},
+    {tekst:"liczby krążków wytryskowych.",poprawna:false},
+    {tekst:"liczby dysz wypryskujących ciecz.",poprawna:false},
+    {tekst:"kąta strumienia rozpylanej cieczy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:36, pytanie:"<p>Ilustracja przedstawia połączenie<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_polaczenie.png\"></p>", odpowiedzi:[
+    {tekst:"spawane.",poprawna:false},
+    {tekst:"nitowane.",poprawna:true},
+    {tekst:"gwintowe.",poprawna:false},
+    {tekst:"sworzniowe.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:37, pytanie:"<p>Główny proces trawienia włókna u konia odbywa się w</p>", odpowiedzi:[
+    {tekst:"jelicie cienkim.",poprawna:false},
+    {tekst:"jelicie ślepym.",poprawna:true},
+    {tekst:"prostnicy.",poprawna:false},
+    {tekst:"żołądku.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:38, pytanie:"<p>Wiosenną pielęgnację użytków zielonych położonych na glebach organicznych i silnie próchnicznych należy rozpocząć od</p>", odpowiedzi:[
+    {tekst:"włókowania i wałowania.",poprawna:true},
+    {tekst:"bronowania i wapnowania.",poprawna:false},
+    {tekst:"włókowania i nawożenia obornikiem.",poprawna:false},
+    {tekst:"bronowania i nawożenia fosforowo – potasowego.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:39, pytanie:"<p>Zwiększenie przyczepności kół napędowych ciągnika można osiągnąć przez</p>", odpowiedzi:[
+    {tekst:"zmniejszenie powierzchni styku kół z podłożem.",poprawna:false},
+    {tekst:"obniżenie środka ciężkości ciągnika.",poprawna:false},
+    {tekst:"obniżenie ciśnienia w ogumieniu.",poprawna:true},
+    {tekst:"zastosowanie węższych opon.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2022", numer:40, pytanie:"<p>Zaobserwowane zachowanie i objawy u konia użytego do pracy po kilkudniowym odpoczynku wskazują na wystąpienie<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2022 - kwalifikacje w zawodzie_files/r3_opis.png\"></p>", odpowiedzi:[
+    {tekst:"mięśniochwatu.",poprawna:true},
+    {tekst:"zagwożdżenia.",poprawna:false},
+    {tekst:"ochwatu.",poprawna:false},
+    {tekst:"grudy.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:1, pytanie:"<p>Nasiona przeznaczone do siewu w gospodarstwie ekologicznym mogą być</p>", odpowiedzi:[
+    {tekst:"otoczkowane z dodatkiem mikroelementów.",poprawna:false},
+    {tekst:"zaprawiane wapnem hydratyzowanym.",poprawna:true},
+    {tekst:"zaprawiane środkami syntetycznymi.",poprawna:false},
+    {tekst:"modyfikowane genetycznie.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:2, pytanie:"<p>Określ termin pierwszej kontroli skuteczności inseminacji (na podstawie objawów rui u lochy), której zabieg wykonano 2 sierpnia.</p>", odpowiedzi:[
+    {tekst:"Około 10 lipca.",poprawna:false},
+    {tekst:"Około 23 sierpnia.",poprawna:true},
+    {tekst:"Około 12 września.",poprawna:false},
+    {tekst:"Około 27 grudnia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:3, pytanie:"<p>Zalecany zakres ciśnień roboczych na skali manometru opryskiwacza wskazuje kolor<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_manometr.png\"></p>", odpowiedzi:[
+    {tekst:"żółty.",poprawna:false},
+    {tekst:"biały.",poprawna:false},
+    {tekst:"zielony.",poprawna:true},
+    {tekst:"czerwony.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:4, pytanie:"<p>Gorączka, gwałtowny spadek mleczności oraz pęcherze na błonie śluzowej jamy gębowej, skórze wymienia i w okolicy racic u krów są objawem</p>", odpowiedzi:[
+    {tekst:"grudy.",poprawna:false},
+    {tekst:"ochwatu.",poprawna:false},
+    {tekst:"brucelozy.",poprawna:false},
+    {tekst:"pryszczycy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:5, pytanie:"<p>Przygotowanie maszyn i narzędzi uprawowych do przechowania posezonowego jest wystarczające, gdy</p>", odpowiedzi:[
+    {tekst:"zostaną umyte, wysuszone, a powierzchnie robocze zostaną zabezpieczone smarem konserwacyjnym.",poprawna:true},
+    {tekst:"bezpośrednio po zakończeniu prac odstawione zostaną na miejsce przechowywania sprzętu.",poprawna:false},
+    {tekst:"oczyści się je zgrubnie z resztek gleby i ustawi na placu postojowym.",poprawna:false},
+    {tekst:"zostaną wymyte wodą pod ciśnieniem.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:6, pytanie:"<p>Największe zapotrzebowanie ziemniaków na wodę w okresie wegetacji występuje w fazie</p>", odpowiedzi:[
+    {tekst:"zawiązywania i formowania bulw.",poprawna:true},
+    {tekst:"od sadzenia do końca wschodów.",poprawna:false},
+    {tekst:"od wschodów do kwitnienia.",poprawna:false},
+    {tekst:"dojrzewania i zbioru bulw.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:7, pytanie:"<p>Jajo kurze konsumpcyjne różni się od wylęgowego</p>", odpowiedzi:[
+    {tekst:"masą.",poprawna:false},
+    {tekst:"barwą skorupy.",poprawna:false},
+    {tekst:"wartością odżywczą.",poprawna:false},
+    {tekst:"stanem tarczki zarodkowej.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:8, pytanie:"<p>Wskaż roślinę odpowiednią do uprawy na glebach żyznych, o uregulowanych stosunkach wodno-powietrznych i odczynie zbliżonym do zasadowego (pH 6,5 – 7,5).<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_rosliny2.png\"></p>", odpowiedzi:[
+    {tekst:"1.",poprawna:false},
+    {tekst:"2.",poprawna:true},
+    {tekst:"3.",poprawna:false},
+    {tekst:"4.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:9, pytanie:"<p>Zdjęcie przedstawia buhaja rasy<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_buhaj2.png\"></p>", odpowiedzi:[
+    {tekst:"Simental.",poprawna:true},
+    {tekst:"Charolaise.",poprawna:false},
+    {tekst:"Limousine.",poprawna:false},
+    {tekst:"Piemontese.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:10, pytanie:"<p>Wysoka zawartość włókna w dawce pokarmowej zwierząt gospodarskich, najbardziej ogranicza strawność paszy w żywieniu</p>", odpowiedzi:[
+    {tekst:"owiec.",poprawna:false},
+    {tekst:"bydła.",poprawna:false},
+    {tekst:"koni.",poprawna:false},
+    {tekst:"świń.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:11, pytanie:"<p>Oblicz maksymalną ilość mocznika pastewnego w dawce dla krowy o masie ciała 600 kg, jeśli dzienne dopuszczalne pobranie mocznika przez krowę wynosi 1 g na każde 4 kg masy ciała.</p>", odpowiedzi:[
+    {tekst:"40 g",poprawna:false},
+    {tekst:"150 g",poprawna:true},
+    {tekst:"600 g",poprawna:false},
+    {tekst:"1 200 g",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:12, pytanie:"<p>Zamieszczone przyrządy przeznaczone są do zabiegów wykonywanych w pielęgnacji<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_przyrzady2.png\"></p>", odpowiedzi:[
+    {tekst:"cieląt.",poprawna:false},
+    {tekst:"źrebiąt.",poprawna:false},
+    {tekst:"jagniąt.",poprawna:false},
+    {tekst:"prosiąt.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:13, pytanie:"<p>W celu wzbogacenia dawki pokarmowej w składniki mineralne i witaminy należy zastosować</p>", odpowiedzi:[
+    {tekst:"antybiotyki.",poprawna:false},
+    {tekst:"probiotyki.",poprawna:false},
+    {tekst:"premiksy.",poprawna:true},
+    {tekst:"enzymy.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:14, pytanie:"<p>Oblicz maksymalną liczbę brojlerów kurzych w wieku 6 tygodni, zapewniającą dobrostan ptaków, utrzymywanych w kurniku o wymiarach 86 m x 13 m.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_tabela58.png\"></p>", odpowiedzi:[
+    {tekst:"1 118 szt.",poprawna:false},
+    {tekst:"19 006 szt.",poprawna:true},
+    {tekst:"24 596 szt.",poprawna:false},
+    {tekst:"39 130 szt.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:15, pytanie:"<p>Określ optymalną temperaturę w kojcu dla warchlaków odsadzonych w 35 dniu życia.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_tabela59.png\"></p>", odpowiedzi:[
+    {tekst:"18°C",poprawna:false},
+    {tekst:"21°C",poprawna:true},
+    {tekst:"23°C",poprawna:false},
+    {tekst:"25°C",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:16, pytanie:"<p>Poidło przeznaczone jest do samoobsługowego pojenia<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_poidlo4.png\"></p>", odpowiedzi:[
+    {tekst:"kur niosek.",poprawna:false},
+    {tekst:"loch prośnych.",poprawna:true},
+    {tekst:"krów mlecznych.",poprawna:false},
+    {tekst:"bydła opasowego.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:17, pytanie:"<p>Stosowanie w żywieniu bydła, śrutowanego lub gniecionego ziarna zbóż i nasion roślin strączkowych powoduje u zwierząt</p>", odpowiedzi:[
+    {tekst:"zwiększenie strawności składników pokarmowych.",poprawna:true},
+    {tekst:"nadmierne zakwaszenie żwacza.",poprawna:false},
+    {tekst:"zwiększone wydzielanie śliny.",poprawna:false},
+    {tekst:"powstawanie biegunek.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:18, pytanie:"<p>Skracanie ogonków u prosiąt powinno się wykonywać</p>", odpowiedzi:[
+    {tekst:"po odsadzeniu od lochy.",poprawna:false},
+    {tekst:"po ukończeniu 3 tygodnia życia.",poprawna:false},
+    {tekst:"przed ukończeniem 7 dnia życia.",poprawna:true},
+    {tekst:"po przeniesieniu miotu do kojca grupowego.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:19, pytanie:"<p>Desykację roślin motylkowatych grubonasiennych przeprowadza się w celu</p>", odpowiedzi:[
+    {tekst:"przyspieszenia i wyrównania dojrzewania.",poprawna:true},
+    {tekst:"pobudzenia nasion do kiełkowania.",poprawna:false},
+    {tekst:"ochrony roślin przed chorobami.",poprawna:false},
+    {tekst:"przyspieszenia wschodów.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:20, pytanie:"<p>Zbyt intensywne nawożenie trwałych użytków zielonych, zwłaszcza azotem, może spowodować w runi wyginięcie</p>", odpowiedzi:[
+    {tekst:"ziół.",poprawna:false},
+    {tekst:"chwastów.",poprawna:false},
+    {tekst:"roślin motylkowatych.",poprawna:true},
+    {tekst:"traw azotolubnych, zwłaszcza kupkówki.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:21, pytanie:"<p>Które narzędzie przedstawione na rysunku stosowane jest do mechanicznego zwalczania chwastów w uprawie zbóż?<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_narzedzia4.png\"></p>", odpowiedzi:[
+    {tekst:"Narzędzie I.",poprawna:true},
+    {tekst:"Narzędzie I.I",poprawna:false},
+    {tekst:"Narzędzie III.",poprawna:false},
+    {tekst:"Narzędzie IV.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:22, pytanie:"<p>Użytkowanie rozpłodowe ogierów ras gorącokrwistych rozpoczyna się w wieku</p>", odpowiedzi:[
+    {tekst:"6 – 12 miesięcy.",poprawna:false},
+    {tekst:"12 – 18 miesięcy.",poprawna:false},
+    {tekst:"18 – 24 miesięcy.",poprawna:false},
+    {tekst:"36 – 48 miesięcy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:23, pytanie:"<p>Sianokiszonka z traw łąkowych należy do pasz</p>", odpowiedzi:[
+    {tekst:"treściwych.",poprawna:false},
+    {tekst:"mineralnych.",poprawna:false},
+    {tekst:"syntetycznych.",poprawna:false},
+    {tekst:"objętościowych.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:24, pytanie:"<p>Obniżenie normy wysiewu ziarna zbóż, a tym samym mniejsza liczba źdźbeł, powoduje</p>", odpowiedzi:[
+    {tekst:"zwiększenie ryzyka porażenia przez choroby grzybowe.",poprawna:false},
+    {tekst:"słabsze wykształcenie systemu korzeniowego.",poprawna:false},
+    {tekst:"zwiększenie ilości ziaren w kłosie.",poprawna:true},
+    {tekst:"pogorszenie wentylacji łanu.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:25, pytanie:"<p>Oblicz ilość suchej masy w dawce pokarmowej dla krowy o masie ciała 600 kg, której dzienna wydajność wynosi 25 kg mleka.</p>\n<p style=\"text-align: center;\">Sucha masa (kg) = (0,025 × <strong>mc</strong>) + (0,1 × <strong>y</strong>)<br>\nmc = masa ciała (kg)<br>\ny = dzienna produkcja mleka (kg)</p>", odpowiedzi:[
+    {tekst:"2,50 kg",poprawna:false},
+    {tekst:"15,00 kg",poprawna:false},
+    {tekst:"17,50 kg",poprawna:true},
+    {tekst:"25,00 kg",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:26, pytanie:"<p>Orkę głęboką wykonuje się</p>", odpowiedzi:[
+    {tekst:"przed zimą na polach, na których planuje się siew roślin jarych.",poprawna:true},
+    {tekst:"jesienią, przed siewem roślin ozimych.",poprawna:false},
+    {tekst:"wiosną, przed siewem roślin jarych.",poprawna:false},
+    {tekst:"latem, po zbiorze zbóż.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:27, pytanie:"<p>Mała czarna mucha, której larwy podgryzają liść sercowy zbóż, to<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_mucha.png\"></p>", odpowiedzi:[
+    {tekst:"omacnica prosowianka.",poprawna:false},
+    {tekst:"niezmiarka paskowana.",poprawna:false},
+    {tekst:"ploniarka zbożówka.",poprawna:true},
+    {tekst:"pryszczarek heski.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:28, pytanie:"<p>W danym roku kalendarzowym, termin na dokonanie spisu bydła przybywającego w siedzibie stada, upływa</p>", odpowiedzi:[
+    {tekst:"7 stycznia następnego roku.",poprawna:false},
+    {tekst:"31 stycznia następnego roku.",poprawna:false},
+    {tekst:"30 listopada danego roku.",poprawna:false},
+    {tekst:"31 grudnia danego roku.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:29, pytanie:"<p>Zaletą przechowywania ziarna zbóż w silosach metalowych lejowych jest</p>", odpowiedzi:[
+    {tekst:"wymagana duża powierzchnia zabudowy.",poprawna:false},
+    {tekst:"uproszczony wysyp ziarna.",poprawna:true},
+    {tekst:"ograniczona pojemność.",poprawna:false},
+    {tekst:"łatwość czyszczenia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:30, pytanie:"<p>Oblicz wskaźnik częstotliwości oproszeń lochy, której fazy cyklu rozpłodowego przedstawiono w tabeli.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_tabela57.png\"></p>", odpowiedzi:[
+    {tekst:"około 2,2",poprawna:true},
+    {tekst:"około 2,3",poprawna:false},
+    {tekst:"około 2,8",poprawna:false},
+    {tekst:"około 3,2",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:31, pytanie:"<p>Ziarno zbóż stosowane w żywieniu trzody chlewnej należy przed skarmianiem</p>", odpowiedzi:[
+    {tekst:"rozdrobnić.",poprawna:true},
+    {tekst:"toastować.",poprawna:false},
+    {tekst:"namoczyć.",poprawna:false},
+    {tekst:"prażyć.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:32, pytanie:"<p>Przedstawione na rysunku narzędzie jest przeznaczone do<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_narzedzie.png\"></p>", odpowiedzi:[
+    {tekst:"ługowania słomy.",poprawna:false},
+    {tekst:"rozdrabniania bel siana.",poprawna:false},
+    {tekst:"wybierania kiszonki z silosu.",poprawna:true},
+    {tekst:"transportu balotów sianokiszonki.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:33, pytanie:"<p>Wskaż zestaw gazów, których stężenie w budynkach inwentarskich jest normowane i należy utrzymywać je na poziomie nieszkodliwym dla zwierząt.</p>", odpowiedzi:[
+    {tekst:"Amoniak, metan, siarkowodór.",poprawna:false},
+    {tekst:"Amoniak, dwutlenek węgla, metan.",poprawna:false},
+    {tekst:"Amoniak, tlenek węgla, siarkowodór.",poprawna:false},
+    {tekst:"Amoniak, dwutlenek węgla, siarkowodór.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:34, pytanie:"<p>Przyczyną nieprawidłowego działania systemu odwadniania za pomocą rowów otwartych może być</p>", odpowiedzi:[
+    {tekst:"faszynowanie brzegów rowów.",poprawna:false},
+    {tekst:"zarastanie dna rowów i skarp roślinnością.",poprawna:true},
+    {tekst:"stosowanie urządzeń piętrzących i przepustów na rowach.",poprawna:false},
+    {tekst:"obsianie skarp rowów nasionami traw i roślin motylkowatych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:35, pytanie:"<p>Na podstawie danych zawartych w tabeli, wskaż dopuszczalne terminy stosowania gnojowicy na łące.<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_tabela56.png\"></p>", odpowiedzi:[
+    {tekst:"1 marca – 20 października",poprawna:false},
+    {tekst:"1 marca – 31 października",poprawna:true},
+    {tekst:"1 marca – 30 listopada",poprawna:false},
+    {tekst:"1 listopada – 1 marca",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:36, pytanie:"<p>Ogiery hodowlane powinny być utrzymywane</p>", odpowiedzi:[
+    {tekst:"w stajniach wolnowybiegowych.",poprawna:false},
+    {tekst:"na pastwisku razem z klaczami.",poprawna:false},
+    {tekst:"w indywidualnych boksach.",poprawna:true},
+    {tekst:"we wspólnych biegalniach.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:37, pytanie:"<p>Wskaż zgodną z budową kolejność narządów w układzie pokarmowym.</p>", odpowiedzi:[
+    {tekst:"Jama gębowa, przełyk, gardło, żołądek, jelito cienkie, jelito grube.",poprawna:false},
+    {tekst:"Jama gębowa, przełyk, gardło, żołądek, jelito grube, jelito cienkie.",poprawna:false},
+    {tekst:"Jama gębowa, gardło, przełyk, żołądek, jelito cienkie, jelito grube.",poprawna:true},
+    {tekst:"Jama gębowa, gardło, żołądek, przełyk, jelito grube, jelito cienkie.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:38, pytanie:"<p>W uprawie pszenicy jarej nawozy azotowe stosuje się w dwóch dawkach. Przedsiewnie zastosowano 120 kg/ha saletry amonowej (34% N). Oblicz, ile należy zastosować mocznika (46% N) w drugiej dawce, jeżeli potrzeby nawozowe pszenicy wynoszą 110 kg N/ha.</p>", odpowiedzi:[
+    {tekst:"Około 120 kg/ha",poprawna:false},
+    {tekst:"Około 150 kg/ha",poprawna:true},
+    {tekst:"Około 204 kg/ha",poprawna:false},
+    {tekst:"Około 239 kg/ha",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:39, pytanie:"<p>W jajnikach samic przebiega proces</p>", odpowiedzi:[
+    {tekst:"zapłodnienia.",poprawna:false},
+    {tekst:"rozwoju płodu.",poprawna:false},
+    {tekst:"transportu zarodka do macicy.",poprawna:false},
+    {tekst:"wytwarzania i dojrzewania komórek jajowych.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2023", numer:40, pytanie:"<p>Przedstawiony zabieg oceny materiału siewnego z własnego rozmnożenia pozwala określić<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2023 - kwalifikacje w zawodzie_files/r3_zabieg.png\"></p>", odpowiedzi:[
+    {tekst:"energię i zdolność kiełkowania.",poprawna:true},
+    {tekst:"tożsamość odmianową roślin.",poprawna:false},
+    {tekst:"masę tysiąca nasion.",poprawna:false},
+    {tekst:"czystość nasion.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:6, pytanie:"<p>Nasiona przedstawione na ilustracji, należą do pasz<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2024 - kwalifikacje w zawodzie_files/r3_nasiona.png\"></p>", odpowiedzi:[
+    {tekst:"objętościowych suchych.",poprawna:false},
+    {tekst:"objętościowych soczystych.",poprawna:false},
+    {tekst:"treściwych niskobiałkowych.",poprawna:false},
+    {tekst:"treściwych wysokobiałkowych.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:7, pytanie:"<p>W celu przykrycia nasion po siewie stosuje się brony</p>", odpowiedzi:[
+    {tekst:"aktywne.",poprawna:false},
+    {tekst:"sprężynowe.",poprawna:false},
+    {tekst:"zębowe lekkie.",poprawna:true},
+    {tekst:"zębowe ciężkie.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:10, pytanie:"<p>Sianokiszonkę z traw owiniętą w baloty pierwszego czerwca, można przeznaczyć do skarmiania zwierząt</p>", odpowiedzi:[
+    {tekst:"bezpośrednio po owinięciu folią.",poprawna:false},
+    {tekst:"około 6 tygodni po sporządzeniu.",poprawna:true},
+    {tekst:"dopiero w okresie żywienia zimowego.",poprawna:false},
+    {tekst:"po dwóch tygodniach po sporządzeniu.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:12, pytanie:"<p>Wiosną, w celu przyspieszenia rozpoczęcia wegetacji ozimin, najlepiej zastosować nawożenie azotowe w postaci</p>", odpowiedzi:[
+    {tekst:"mocznika.",poprawna:false},
+    {tekst:"siarczanu amonu.",poprawna:false},
+    {tekst:"saletry amonowej.",poprawna:true},
+    {tekst:"superfosfatu pojedynczego.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:16, pytanie:"<p>Szkodnik przedstawiony na ilustracji, to<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2024 - kwalifikacje w zawodzie_files/r3_szkodnik4.png\"></p>", odpowiedzi:[
+    {tekst:"drutowiec.",poprawna:true},
+    {tekst:"skrzypionka.",poprawna:false},
+    {tekst:"chowacz czterozębny.",poprawna:false},
+    {tekst:"mątwik ziemniaczany.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:22, pytanie:"<p>Zdjęcie przedstawia owcę w typie użytkowym<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2024 - kwalifikacje w zawodzie_files/r3_owca2.png\"></p>", odpowiedzi:[
+    {tekst:"kożuchowym.",poprawna:false},
+    {tekst:"wełnistym.",poprawna:false},
+    {tekst:"mlecznym.",poprawna:true},
+    {tekst:"mięsnym.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:23, pytanie:"<p>W celu ograniczenia strat ziemniaków, powodowanych przez choroby okresu przechowywania, należy</p>", odpowiedzi:[
+    {tekst:"uprawiać ziemniaki na glebach zwięzłych i gliniastych.",poprawna:false},
+    {tekst:"bezpośrednio po zbiorze okrywać przesortowane bulwy folią i ziemią.",poprawna:false},
+    {tekst:"zbiór przeprowadzać w warunkach suchych i przy temperaturze powyżej 10°C.",poprawna:true},
+    {tekst:"okrywać kopce warstwą słomy o grubości około 10 cm oraz 5 cm warstwą ziemi.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:29, pytanie:"<p>Zdrowym, dorosłym koniom ziarno owsa należy podawać</p>", odpowiedzi:[
+    {tekst:"moczone przez 3 – 4 dni.",poprawna:false},
+    {tekst:"po ześrutowaniu.",poprawna:false},
+    {tekst:"gniecione.",poprawna:false},
+    {tekst:"w całości.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:33, pytanie:"<p>Na schemacie czaszki ogiera literą X oznaczono zęby<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_czerwiec_2024 - kwalifikacje w zawodzie_files/r3_schemat11.png\"></p>", odpowiedzi:[
+    {tekst:"kły.",poprawna:false},
+    {tekst:"siekacze.",poprawna:false},
+    {tekst:"trzonowe.",poprawna:true},
+    {tekst:"przedtrzonowe.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2024", numer:35, pytanie:"<p>Buraki i kukurydza są <span style=\"text-decoration: underline;\"><strong>nieodpowiednimi</strong></span> przedplonami w uprawie zbóż ozimych, ze względu na</p>", odpowiedzi:[
+    {tekst:"późne zejście z pola.",poprawna:true},
+    {tekst:"krótki okres wegetacyjny.",poprawna:false},
+    {tekst:"duże zachwaszczenie gleby.",poprawna:false},
+    {tekst:"pobranie z gleby dużej ilości składników pokarmowych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:1, pytanie:"<p>Który nawóz można stosować dolistnie, łącznie z pestycydami?</p>", odpowiedzi:[
+    {tekst:"Mocznik.",poprawna:true},
+    {tekst:"Saletrzak.",poprawna:false},
+    {tekst:"Superfosfat.",poprawna:false},
+    {tekst:"Sól potasową.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:2, pytanie:"<p>W celu utrzymania przepustowości rowu melioracyjnego przedstawionego na ilustracji należy<br>\n<img fetchpriority=\"high\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_row.png\" alt=\"\" width=\"309\" height=\"186\"></p>", odpowiedzi:[
+    {tekst:"Zmniejszyć jego szerokość.",poprawna:false},
+    {tekst:"Wykosić roślinność ze skarp i dna rowu.",poprawna:true},
+    {tekst:"Wzmocnić skarpy przez posadzenie krzewów.",poprawna:false},
+    {tekst:"Zmniejszyć odpływ wody z wylotów drenarskich.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:3, pytanie:"<p>Przegląd techniczny ciągnika, który powinien być najczęściej wykonywany to</p>", odpowiedzi:[
+    {tekst:"P-1",poprawna:true},
+    {tekst:"P-2",poprawna:false},
+    {tekst:"P-3",poprawna:false},
+    {tekst:"P-4",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:4, pytanie:"<p>Paszą objętościową jest</p>", odpowiedzi:[
+    {tekst:"śruta sojowa.",poprawna:false},
+    {tekst:"siano z lucerny.",poprawna:true},
+    {tekst:"ziarno kukurydzy.",poprawna:false},
+    {tekst:"susz ziemniaczany.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:5, pytanie:"<p>Na ilustracji przedstawiono elementy<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_elementy.png\" alt=\"\" width=\"139\" height=\"188\"></p>", odpowiedzi:[
+    {tekst:"deszczowni.",poprawna:false},
+    {tekst:"systemu drenarskiego.",poprawna:true},
+    {tekst:"systemu zadawania pasz.",poprawna:false},
+    {tekst:"instalacji kanalizacyjnej chlewni.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:6, pytanie:"<p>Oblicz wartość sprzedaży brutto 40 sztuk jagniąt o masie ciała 45 kg/szt., jeżeli cena netto wynosi 6,0 zł/ kg, a stawka podatku VAT 8%.</p>", odpowiedzi:[
+    {tekst:"10 800 zł",poprawna:false},
+    {tekst:"11 664 zł",poprawna:true},
+    {tekst:"18 000 zł",poprawna:false},
+    {tekst:"19 440 zł",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:7, pytanie:"<p>Na glebach ciężkich, w celu poprawy warunków wodno-powietrznych, należy zastosować</p>", odpowiedzi:[
+    {tekst:"iłowanie.",poprawna:false},
+    {tekst:"glinowanie.",poprawna:false},
+    {tekst:"wapnowanie.",poprawna:false},
+    {tekst:"głęboszowanie.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:8, pytanie:"<p>Określ głębokość siewu pszenicy na podstawie zamieszczonego zestawienia.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela2.png\" alt=\"\" width=\"336\" height=\"152\"></p>", odpowiedzi:[
+    {tekst:"8 – 9 cm",poprawna:false},
+    {tekst:"6 – 7 cm",poprawna:false},
+    {tekst:"4 – 6 cm",poprawna:false},
+    {tekst:"2 – 4 cm",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:9, pytanie:"<p>Rasy przeżuwaczy użytkowane w kierunku mlecznym to:</p>", odpowiedzi:[
+    {tekst:"jersey, saaneńska, fryzyjska.",poprawna:true},
+    {tekst:"charolaise, alpejska, ile de france.",poprawna:false},
+    {tekst:"polska czerwona, burska, merynos.",poprawna:false},
+    {tekst:"hereford, kaszmirska, czarnogłówka.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:10, pytanie:"<p>Określ dawkę cieczy roboczej dla opryskiwacza, w którym zastosowano rozpylacze żółte (rozmiar 02) przy prędkości roboczej 6 km/h i ciśnieniu cieczy 2 bary.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela11.png\" alt=\"\" width=\"689\" height=\"336\"></p>", odpowiedzi:[
+    {tekst:"111 l/ha",poprawna:false},
+    {tekst:"120 l/ha",poprawna:false},
+    {tekst:"130 l/ha",poprawna:true},
+    {tekst:"146 l/ha",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:11, pytanie:"<p>Określ ustawienie dźwigni skrzyni przekładniowej oraz bieg przekładni bezstopniowej przy wysiewie rzepaku w ilości 6 kg/ha.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela10.png\" alt=\"\" width=\"691\" height=\"301\"></p>", odpowiedzi:[
+    {tekst:"12 i I",poprawna:false},
+    {tekst:"12 i II",poprawna:false},
+    {tekst:"14 i I",poprawna:true},
+    {tekst:"14 i II",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:12, pytanie:"<p>Maszyna przedstawiona na ilustracji służy do<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_maszyna.png\" alt=\"\" width=\"277\" height=\"164\"></p>", odpowiedzi:[
+    {tekst:"zaprawiania ziarna.",poprawna:false},
+    {tekst:"workowania ziemniaków.",poprawna:false},
+    {tekst:"rozdrabniania okopowych.",poprawna:false},
+    {tekst:"owijania bel podsuszonej zielonki.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:14, pytanie:"<p>Na podstawie danych zawartych w tabeli, oblicz potrzebną ilość wapnia w czystym składniku (CaO) na pole o powierzchni 5 ha. Wapnowana będzie gleba ciężka, dla której ocenę potrzeb zabiegu określono jako “potrzebne”.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela4.png\" alt=\"\" width=\"805\" height=\"154\"></p>", odpowiedzi:[
+    {tekst:"5 t",poprawna:false},
+    {tekst:"10 t",poprawna:false},
+    {tekst:"15 t",poprawna:true},
+    {tekst:"18 t",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:15, pytanie:"<p>Który z dostępnych w gospodarstwie środków chemicznej ochrony roślin stosuje się w uprawie pszenicy ozimej w celu ochrony przed chorobami grzybowymi?<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela3.png\" alt=\"\" width=\"334\" height=\"113\"></p>", odpowiedzi:[
+    {tekst:"Klerat K.",poprawna:false},
+    {tekst:"Adexar Plus.",poprawna:true},
+    {tekst:"Biathlon 4 D.",poprawna:false},
+    {tekst:"Fastac 10 AC.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:16, pytanie:"<p>Leukocyty są odpowiedzialne w organizmie zwierząt za</p>", odpowiedzi:[
+    {tekst:"krzepliwość krwi.",poprawna:false},
+    {tekst:"produkcję fibrynogenu.",poprawna:false},
+    {tekst:"reakcje odpornościowe.",poprawna:true},
+    {tekst:"transport tlenu do komórek.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:17, pytanie:"<p>Wskaż odpowiednie zmianowanie dla gospodarstwa położonego na glebach lekkich.</p>", odpowiedzi:[
+    {tekst:"Ziemniaki, owies, łubin żółty, żyto.",poprawna:true},
+    {tekst:"Żyto, owies, łubin żółty, ziemniaki.",poprawna:false},
+    {tekst:"Ziemniaki, łubin żółty, owies, żyto.",poprawna:false},
+    {tekst:"Owies, żyto, łubin żółty, ziemniaki.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:18, pytanie:"<p>Wskaż odmianę kukurydzy o najdłuższym okresie wegetacji.<br>\n<img decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela.png\" alt=\"\" width=\"279\" height=\"169\"></p>", odpowiedzi:[
+    {tekst:"Garrido – FAO 240",poprawna:false},
+    {tekst:"Sumaris – FAO 250",poprawna:false},
+    {tekst:"Ronaldinio – FAO 260",poprawna:false},
+    {tekst:"Agro Vitallo – FAO 280",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:19, pytanie:"<p>Oblicz zapotrzebowanie na paszę dla brojlera o masie ciała 2,1 kg, jeżeli na 1 kg jego przyrostu zużycie wynosi 2 kg paszy.</p>", odpowiedzi:[
+    {tekst:"2,0 kg",poprawna:false},
+    {tekst:"2,2 kg",poprawna:false},
+    {tekst:"4,2 kg",poprawna:true},
+    {tekst:"4,4 kg",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:20, pytanie:"<p>Na podstawie informacji podanych na etykiecie-instrukcji stosowania zaprawy nasiennej oblicz, ile preparatu oraz wody należy użyć do zaprawienia 4 ton ziarna jęczmienia jarego?</p>\n<p style=\"text-align: center;\">INSTRUKCJA STOSOWANIA FUNGICYDU DO ZAPRAWIANIA ZIARNA ZBÓŻ<br>\n<em>Środek grzybobójczy w formie płynnego koncentratu przeznaczony do zaprawiania ziarna siewnego pszenicy ozimej i jarej, jęczmienia ozimego i jarego, pszenżyta jarego i owsa </em></p>\n<p style=\"text-align: center;\"><em>Zalecana dawka dla jednorazowego zastosowania: 100 ml/100 kg ziarna z dodatkiem 500-900 ml wody</em></p>", odpowiedzi:[
+    {tekst:"3 l preparatu i 5 - 9 l wody.",poprawna:false},
+    {tekst:"2 l preparatu i 2 - 3,6 l wody.",poprawna:false},
+    {tekst:"4 l preparatu i 20 - 36 l wody.",poprawna:true},
+    {tekst:"5 l preparatu i 50 - 90 l wody.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:21, pytanie:"<p>Przedstawione na ilustracji zmiany na liściach kukurydzy wskazują na niedobór<br>\n<img decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_zmiany.png\" alt=\"\" width=\"211\" height=\"221\"></p>", odpowiedzi:[
+    {tekst:"azotu.",poprawna:false},
+    {tekst:"potasu.",poprawna:false},
+    {tekst:"miedzi.",poprawna:false},
+    {tekst:"fosforu.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:22, pytanie:"<p>Fitting wykonywany na zwierzętach obejmuje swoim zakresem</p>", odpowiedzi:[
+    {tekst:"zabiegi po udoju związane z wymieniem.",poprawna:false},
+    {tekst:"metody leczenia i korygowania wad kończyn.",poprawna:false},
+    {tekst:"zabiegi rehabilitacyjne koni po urazach kończyn.",poprawna:false},
+    {tekst:"czynności pielęgnacyjne przed aukcją lub wystawą.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:24, pytanie:"<p>Paszporty dla koni huculskich wydaje</p>", odpowiedzi:[
+    {tekst:"Ministerstwo Rolnictwa.",poprawna:false},
+    {tekst:"Polski Klub Wyścigów Konnych.",poprawna:false},
+    {tekst:"Polski Związek Hodowców Koni.",poprawna:true},
+    {tekst:"Agencja Restrukturyzacji i Modernizacji Rolnictwa.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:25, pytanie:"<p>Wałek skrzyni biegów wykonany jest<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_walek.png\" alt=\"\" width=\"310\" height=\"142\"></p>", odpowiedzi:[
+    {tekst:"ze stali.",poprawna:true},
+    {tekst:"z miedzi.",poprawna:false},
+    {tekst:"z ołowiu.",poprawna:false},
+    {tekst:"z mosiądzu.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:26, pytanie:"<p>Wskaż działania dotyczące poprawy funkcjonowania urządzeń wodociągowych, które należy podjąć w hali udojowej, jeżeli na podstawie badania próbki wody stwierdzono jej twardość 20°.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela9.png\" alt=\"\" width=\"246\" height=\"208\"></p>", odpowiedzi:[
+    {tekst:"Zainstalowanie stacji uzdatniania wody.",poprawna:true},
+    {tekst:"Zainstalowanie wodomierza o większej dokładności.",poprawna:false},
+    {tekst:"Przeprowadzenie dezynfekcji instalacji wodociągowej.",poprawna:false},
+    {tekst:"Zastosowanie w instalacji wodociągowej rur o większej średnicy.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:27, pytanie:"<p>W przypadku wystąpienia w budynkach dla drobiu piórojadów, należy w celu ich zlikwidowania przeprowadzić zabieg</p>", odpowiedzi:[
+    {tekst:"deratyzacji.",poprawna:false},
+    {tekst:"dezynfekcji.",poprawna:false},
+    {tekst:"dezynsekcji.",poprawna:true},
+    {tekst:"dekornizacji.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:28, pytanie:"<p>Korzystając z danych zawartych w tabeli, określ dzienną dawkę energii oraz białka, które pobrała locha w 95 dniu ciąży.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela5.png\" alt=\"\" width=\"805\" height=\"153\"></p>", odpowiedzi:[
+    {tekst:"38 MJ EM oraz 112 g białka",poprawna:false},
+    {tekst:"71,9 MJ EM oraz 762 g białka",poprawna:false},
+    {tekst:"37,1 MJ EM oraz 123 g białka",poprawna:false},
+    {tekst:"37,1 MJ EM oraz 393,5 g białka",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:29, pytanie:"<p>Określ datę odsadzenia prosiąt od lochy, która wyprosiła się 20 lipca, jeżeli prosięta przybywają z matką 28 dni.</p>", odpowiedzi:[
+    {tekst:"11 sierpnia.",poprawna:false},
+    {tekst:"17 sierpnia.",poprawna:true},
+    {tekst:"20 sierpnia.",poprawna:false},
+    {tekst:"24 sierpnia.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:30, pytanie:"<p>W przypadku zgubienia kolczyka przez kozę kupioną w Holandii hodowca powinien<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_ramka.png\" alt=\"\" width=\"805\" height=\"206\"></p>", odpowiedzi:[
+    {tekst:"założyć nowy kolczyk w ciągu 7 dni.",poprawna:false},
+    {tekst:"w ciągu 180 dni zgłosić zakup zwierzęcia i wystąpić o nowy kolczyk.",poprawna:false},
+    {tekst:"zgłosić zakup zwierzęcia w Biurze Powiatowym ARiMR w ciągu 30 dni.",poprawna:false},
+    {tekst:"złożyć w Biurze Powiatowym ARiMR zamówienie na jego duplikat, a po otrzymaniu kolczyka z tym samym numerem, założyć go kozie.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:31, pytanie:"<p>Określ minimalną powierzchnię kojca dla tucznika o masie ciała 80 kg zapewniającą dobrostan zwierząt.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela6.png\" alt=\"\" width=\"502\" height=\"255\"></p>", odpowiedzi:[
+    {tekst:"0,30 m<sup>2</sup>/szt.",poprawna:false},
+    {tekst:"0,40 m<sup>2</sup>/szt.",poprawna:false},
+    {tekst:"0,55 m<sup>2</sup>/szt.",poprawna:true},
+    {tekst:"1,00 m<sup>2</sup>/szt.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:32, pytanie:"<p>W gospodarstwie utrzymywanych jest 60 krów. Jedna krowa produkuje w ciągu roku 10 t obornika. Na jaką powierzchnię gruntów ornych można zastosować obornik, jeśli zaplanowana dawka wynosi 30 t/ha.</p>", odpowiedzi:[
+    {tekst:"2 ha",poprawna:false},
+    {tekst:"20 ha",poprawna:true},
+    {tekst:"90 ha",poprawna:false},
+    {tekst:"180 ha",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:33, pytanie:"<p>Obsada zwierząt w gospodarstwach ekologicznych <span style=\"text-decoration: underline;\"><strong>nie powinna przekraczać</strong></span> 2 SD/1 ha. Określ, które gospodarstwo spełnia wymagania obsady zwierząt dla gospodarstw ekologicznych?<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela7.png\" alt=\"\" width=\"784\" height=\"166\"></p>", odpowiedzi:[
+    {tekst:"Gospodarstwo I.",poprawna:false},
+    {tekst:"Gospodarstwo II.",poprawna:true},
+    {tekst:"Gospodarstwo III.",poprawna:false},
+    {tekst:"Gospodarstwo IV.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:34, pytanie:"<p>Urządzenie przedstawione na ilustracji służy do przetwarzania<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_urzadzenie.png\" alt=\"\" width=\"279\" height=\"218\"></p>", odpowiedzi:[
+    {tekst:"energii słonecznej w cieplną.",poprawna:true},
+    {tekst:"energii elektrycznej w cieplną.",poprawna:false},
+    {tekst:"biogazu w energię elektryczną.",poprawna:false},
+    {tekst:"energii słonecznej w elektryczną.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:35, pytanie:"<p>Przenośnik typu Delta jest wykorzystywany</p>", odpowiedzi:[
+    {tekst:"w paszociągach.",poprawna:false},
+    {tekst:"do transportu jaj.",poprawna:false},
+    {tekst:"w magazynach pasz.",poprawna:false},
+    {tekst:"do usuwania gnojowicy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:36, pytanie:"<p>Staw pęcinowy jest usytuowany</p>", odpowiedzi:[
+    {tekst:"powyżej stawu skokowego.",poprawna:false},
+    {tekst:"poniżej stawu koronowego.",poprawna:false},
+    {tekst:"powyżej stawu kolanowego.",poprawna:false},
+    {tekst:"poniżej stawu nadgarstkowego.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:37, pytanie:"<p>Objętość silosu potrzebnego do zmagazynowania 6000 dt, jeżeli 1 m<sup>3</sup> kiszonki waży około 650 kg, wynosi</p>", odpowiedzi:[
+    {tekst:"ok. 600 m<sup>3</sup>",poprawna:false},
+    {tekst:"ok. 650 m<sup>3</sup>",poprawna:false},
+    {tekst:"ok. 923 m<sup>3</sup>",poprawna:true},
+    {tekst:"ok. 1083 m<sup>3</sup>",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:38, pytanie:"<p>Do zwalczania perzu metodą chemiczną stosuje się</p>", odpowiedzi:[
+    {tekst:"repelenty.",poprawna:false},
+    {tekst:"fumiganty.",poprawna:false},
+    {tekst:"fungicydy.",poprawna:false},
+    {tekst:"herbicydy.",poprawna:true},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:39, pytanie:"<p>Przedstawione logo umieszczone na etykiecie opakowania ziemniaków oznacza, że<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_logo.png\" alt=\"\" width=\"254\" height=\"170\"></p>", odpowiedzi:[
+    {tekst:"są one produktem regionalnym.",poprawna:false},
+    {tekst:"są one produktem ekologicznym.",poprawna:true},
+    {tekst:"mają Chronioną Nazwę Pochodzenia.",poprawna:false},
+    {tekst:"mają Chronione Oznaczenie Geograficzne.",poprawna:false},
+  ]},
+  { zrodlo:"r3_czerwiec_2025", numer:40, pytanie:"<p>W oparciu o dane zawarte w tabeli określ maksymalną temperaturę transportu mleka surowego przeznaczonego do sprzedaży bezpośredniej.<br>\n<img loading=\"lazy\" decoding=\"async\" class=\"size-full wp-image-28454 aligncenter\" src=\"./r3_czerwiec_2025 - kwalifikacje w zawodzie_files/rl3_tabela8.png\" alt=\"\" width=\"805\" height=\"195\"></p>", odpowiedzi:[
+    {tekst:"7°C",poprawna:false},
+    {tekst:"6°C",poprawna:true},
+    {tekst:"4°C",poprawna:false},
+    {tekst:"3°C",poprawna:false},
+  ]},
+  { zrodlo:"r3_styczen_2022", numer:3, pytanie:"<p>Buraki i kukurydza są <span style=\"text-decoration: underline;\"><strong>nieodpowiednimi</strong></span> przedplonami w uprawie zbóż ozimych ze względu na</p>", odpowiedzi:[
+    {tekst:"późne zejście z pola.",poprawna:true},
+    {tekst:"krótki okres wegetacyjny.",poprawna:false},
+    {tekst:"duże zachwaszczenie gleby.",poprawna:false},
+    {tekst:"pobranie z gleby dużej ilości składników pokarmowych.",poprawna:false},
+  ]},
+  { zrodlo:"r3_styczen_2022", numer:5, pytanie:"<p>Jaja przeznaczone do sprzedaży w klasie wagowej L są oznaczone cyfrą<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_styczen_2022 - kwalifikacje w zawodzie_files/r3_jaja2.png\"></p>", odpowiedzi:[
+    {tekst:"I",poprawna:false},
+    {tekst:"II",poprawna:false},
+    {tekst:"III",poprawna:true},
+    {tekst:"IV",poprawna:false},
+  ]},
+  { zrodlo:"r3_styczen_2022", numer:22, pytanie:"<p>Kolektor płaski służy do wykorzystania energii</p>", odpowiedzi:[
+    {tekst:"różnicy poziomu wody.",poprawna:false},
+    {tekst:"ruchu wody.",poprawna:false},
+    {tekst:"słonecznej.",poprawna:true},
+    {tekst:"wiatru.",poprawna:false},
+  ]},
+  { zrodlo:"r3_styczen_2022", numer:25, pytanie:"<p>Sianokiszonkę z traw w balotach, zebraną pierwszego czerwca, można przeznaczyć do skarmiania zwierząt</p>", odpowiedzi:[
+    {tekst:"bezpośrednio po owinięciu folią.",poprawna:false},
+    {tekst:"około 6 tygodni po sporządzeniu.",poprawna:true},
+    {tekst:"dopiero w okresie żywienia zimowego.",poprawna:false},
+    {tekst:"po dwóch tygodniach po sporządzeniu.",poprawna:false},
+  ]},
+  { zrodlo:"r3_styczen_2022", numer:28, pytanie:"<p>Tuleja przegubu kosiarki rotacyjnej, przedstawiona na ilustracji, została wykonana<br>\n<img decoding=\"async\" class=\"size-full aligncenter\" src=\"./r3_styczen_2022 - kwalifikacje w zawodzie_files/r3_tuleja.png\"></p>", odpowiedzi:[
+    {tekst:"ze stali.",poprawna:false},
+    {tekst:"z żeliwa.",poprawna:false},
+    {tekst:"ze staliwa.",poprawna:false},
+    {tekst:"z mosiądzu.",poprawna:true},
+  ]},
+  { zrodlo:"r3_styczen_2022", numer:30, pytanie:"<p>Bezpośrednio przed sprzedażą bydła rzeźnego do zakładów ubojowych zwierzęta należy</p>", odpowiedzi:[
+    {tekst:"dodatkowo nakarmić.",poprawna:false},
+    {tekst:"obficie napoić.",poprawna:false},
+    {tekst:"przegłodzić.",poprawna:true},
+    {tekst:"wymyć.",poprawna:false},
+  ]},
+  { zrodlo:"r3_styczen_2022", numer:38, pytanie:"<p>Celem kalibracji opryskiwacza polowego jest</p>", odpowiedzi:[
+    {tekst:"sprawdzenie wydatku jednostkowego rozpylacza.",poprawna:false},
+    {tekst:"określenie wydatku cieczy na jeden hektar.",poprawna:true},
+    {tekst:"regulacja podzespołów roboczych.",poprawna:false},
+    {tekst:"sprawdzenie ciśnienia oprysku.",poprawna:false},
+  ]},
+];
+const DUPLIKATY = [
+  { pytanie:"Prędkość ruchu powietrza w pomieszczeniach dla warchlaków w okresie letnim powinna wynosić", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:1},
+    {sesja:"r3_styczen_2024",numer:18},
+    {sesja:"r3_styczen_2026",numer:34},
+  ]},
+  { pytanie:"O wadliwym działaniu sieci drenarskiej świadczy", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:2},
+    {sesja:"r3_styczen_2024",numer:21},
+    {sesja:"r3_styczen_2026",numer:17},
+  ]},
+  { pytanie:"Na podstawie Założeń produkcyjnych tuczu mlecznego koźląt oblicz zapotrzebowanie na mleko ", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:3},
+    {sesja:"r3_styczen_2024",numer:22},
+    {sesja:"r3_styczen_2026",numer:15},
+  ]},
+  { pytanie:"Przedstawiony zestaw przeznaczony jest do oznaczenia w mleku", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:4},
+    {sesja:"r3_styczen_2024",numer:4},
+    {sesja:"r3_styczen_2026",numer:14},
+  ]},
+  { pytanie:"Głównym składnikiem pokarmowym w ziarnie zbóż są", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:5},
+    {sesja:"r3_styczen_2024",numer:25},
+    {sesja:"r3_styczen_2026",numer:21},
+  ]},
+  { pytanie:"Największą zawartość skrobi powinny mieć ziemniaki przeznaczone do produkcji", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:6},
+    {sesja:"r3_styczen_2024",numer:34},
+    {sesja:"r3_styczen_2026",numer:9},
+  ]},
+  { pytanie:"Oblicz, ile ton kiszonki z kukurydzy można zmagazynować w silosie o wymiarach 2 m x10 m x ", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:7},
+    {sesja:"r3_styczen_2024",numer:40},
+    {sesja:"r3_styczen_2026",numer:36},
+  ]},
+  { pytanie:"Mięsny kierunek użytkowania reprezentują rasy zwierząt gospodarskich wymienione w grupie", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:8},
+    {sesja:"r3_styczen_2024",numer:19},
+    {sesja:"r3_styczen_2026",numer:5},
+  ]},
+  { pytanie:"Przygotowując do prac polowych ciągnik, który wcześniej pracował w transporcie, należy wyp", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:9},
+    {sesja:"r3_styczen_2024",numer:12},
+    {sesja:"r3_styczen_2026",numer:39},
+  ]},
+  { pytanie:"Wystąpienie w pryzmie ziarna zbóż groźnych dla bezpieczeństwa żywności mykotoksyn, może by", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:10},
+    {sesja:"r3_styczen_2024",numer:16},
+    {sesja:"r3_styczen_2026",numer:27},
+  ]},
+  { pytanie:"Do współpracy z pielnikiem w międzyrzędziach o szerokości 45 cm należy zastosować ciągnik ", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:11},
+    {sesja:"r3_styczen_2024",numer:33},
+    {sesja:"r3_styczen_2026",numer:40},
+  ]},
+  { pytanie:"W uprawie pszenicy ozimej, w fazach rozwojowych oznaczonych na rysunku literami X i Y, moż", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:12},
+    {sesja:"r3_styczen_2024",numer:37},
+    {sesja:"r3_styczen_2026",numer:1},
+  ]},
+  { pytanie:"Pierwszym zabiegiem wykonywanym u prosiąt po porodzie jest", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:13},
+    {sesja:"r3_styczen_2024",numer:8},
+    {sesja:"r3_styczen_2026",numer:11},
+  ]},
+  { pytanie:"Opisane zachowanie oraz wygląd krowy wskazują na wystąpienie", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:14},
+    {sesja:"r3_styczen_2024",numer:2},
+    {sesja:"r3_styczen_2026",numer:10},
+  ]},
+  { pytanie:"Pokazane na rysunku urządzenie służy do", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:15},
+    {sesja:"r3_styczen_2024",numer:32},
+    {sesja:"r3_styczen_2026",numer:20},
+  ]},
+  { pytanie:"Prawidłową wysokość ogłowienia buraków cukrowych przeznaczonych do sprzedaży przedstawia i", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:16},
+    {sesja:"r3_styczen_2024",numer:20},
+    {sesja:"r3_styczen_2026",numer:3},
+  ]},
+  { pytanie:"Hodowca tuczników, z siedzibą stada na terenie obszaru zapowietrzonego, po dokonaniu uboju", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:17},
+    {sesja:"r3_styczen_2024",numer:35},
+    {sesja:"r3_styczen_2026",numer:7},
+  ]},
+  { pytanie:"W ochronie roślin, stosowanie zdrowego i czystego materiału siewnego w celu ograniczenia w", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:18},
+    {sesja:"r3_styczen_2024",numer:30},
+    {sesja:"r3_styczen_2026",numer:26},
+  ]},
+  { pytanie:"Spadek temperatury poniżej -20°C, przy braku pokrywy śnieżnej, powoduje w zasiewach rzepak", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:19},
+    {sesja:"r3_styczen_2024",numer:9},
+    {sesja:"r3_styczen_2026",numer:35},
+  ]},
+  { pytanie:"Do czyszczenia na sucho roślin okopowych przeznaczonych na pasze służą", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:20},
+    {sesja:"r3_styczen_2024",numer:13},
+    {sesja:"r3_styczen_2026",numer:16},
+  ]},
+  { pytanie:"Najlepszym przedplonem w uprawie rzepaku ozimego jest", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:21},
+    {sesja:"r3_styczen_2024",numer:14},
+    {sesja:"r3_styczen_2026",numer:31},
+  ]},
+  { pytanie:"Siew nasion zbóż ozimych należy wykonać", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:22},
+    {sesja:"r3_styczen_2024",numer:11},
+    {sesja:"r3_styczen_2026",numer:2},
+  ]},
+  { pytanie:"Przy produkcji sianokiszonki w balotach, do zbioru zielonki należy zastosować", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:23},
+    {sesja:"r3_styczen_2024",numer:31},
+    {sesja:"r3_styczen_2026",numer:22},
+  ]},
+  { pytanie:"Ilustracja przedstawia świnię rasy", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:24},
+    {sesja:"r3_czerwiec_2025",numer:23},
+    {sesja:"r3_styczen_2023",numer:5},
+    {sesja:"r3_styczen_2024",numer:24},
+    {sesja:"r3_styczen_2025",numer:14},
+    {sesja:"r3_styczen_2026",numer:30},
+  ]},
+  { pytanie:"Po wykonaniu oprysku środkami chemicznej ochrony roślin pozostałość cieczy roboczej należy", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:25},
+    {sesja:"r3_styczen_2024",numer:27},
+    {sesja:"r3_styczen_2026",numer:23},
+  ]},
+  { pytanie:"Materiałem, z którego wykonuje się obudowy skrzyń biegów ciągników rolniczych, jest", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:26},
+    {sesja:"r3_styczen_2024",numer:3},
+    {sesja:"r3_styczen_2026",numer:19},
+  ]},
+  { pytanie:"Na podstawie danych zawartych w tabeli wskaż mikroelement, którego niedobór w glebie może ", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:27},
+    {sesja:"r3_styczen_2024",numer:6},
+    {sesja:"r3_styczen_2026",numer:24},
+  ]},
+  { pytanie:"Oznaczona numerem 2 partia ciała konia to", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:28},
+    {sesja:"r3_styczen_2024",numer:38},
+    {sesja:"r3_styczen_2026",numer:28},
+  ]},
+  { pytanie:"Na ilustracji pokazano sposób", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:29},
+    {sesja:"r3_styczen_2024",numer:10},
+    {sesja:"r3_styczen_2026",numer:38},
+  ]},
+  { pytanie:"Na podstawie instrukcji oblicz, ile wapna hydratyzowanego należy użyć do przygotowania 4 l", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:30},
+    {sesja:"r3_styczen_2024",numer:17},
+    {sesja:"r3_styczen_2026",numer:33},
+  ]},
+  { pytanie:"Tucznik przyrósł 80 kg w okresie 100 dni tuczu. Pobrał w tym czasie 250 kilogramów mieszan", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:31},
+    {sesja:"r3_styczen_2024",numer:1},
+    {sesja:"r3_styczen_2026",numer:13},
+  ]},
+  { pytanie:"Wiosną na łąkach kośnych położonych na glebach torfowych, w celu usunięcia z gleby zbędneg", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:32},
+    {sesja:"r3_styczen_2024",numer:36},
+    {sesja:"r3_styczen_2026",numer:25},
+  ]},
+  { pytanie:"Określ, na którą pozycję należy nastawić zasuwę rozsiewacza nawozów, żeby przy prędkości 1", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:33},
+    {sesja:"r3_styczen_2024",numer:15},
+    {sesja:"r3_styczen_2026",numer:6},
+  ]},
+  { pytanie:"Rolą czerwonych krwinek jest", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:34},
+    {sesja:"r3_styczen_2024",numer:7},
+    {sesja:"r3_styczen_2026",numer:4},
+  ]},
+  { pytanie:"Wskaż ustawienie dźwigni skrzyni przekładniowej siewnika przy wysiewie żyta w ilości 155 k", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:35},
+    {sesja:"r3_styczen_2024",numer:23},
+    {sesja:"r3_styczen_2026",numer:37},
+  ]},
+  { pytanie:"Uszeregowane zboża według kryterium, od najwyższych do najniższych wymagań glebowych, prze", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:36},
+    {sesja:"r3_styczen_2024",numer:5},
+    {sesja:"r3_styczen_2026",numer:12},
+  ]},
+  { pytanie:"W ekologicznym chowie owiec można stosować", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:37},
+    {sesja:"r3_styczen_2024",numer:26},
+    {sesja:"r3_styczen_2026",numer:29},
+  ]},
+  { pytanie:"Jeśli w uprawie buraków cukrowych termin zastosowania obornika zbiega się z zabiegiem wapn", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:38},
+    {sesja:"r3_styczen_2024",numer:29},
+    {sesja:"r3_styczen_2026",numer:18},
+  ]},
+  { pytanie:"Szkodnik zbóż przedstawiony na ilustracji, to", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:39},
+    {sesja:"r3_styczen_2024",numer:39},
+    {sesja:"r3_styczen_2026",numer:8},
+  ]},
+  { pytanie:"Miodowy zapach ziarna zbóż w magazynie wskazuje na", wystapienia:[
+    {sesja:"r3_czerwiec_2021",numer:40},
+    {sesja:"r3_styczen_2024",numer:28},
+    {sesja:"r3_styczen_2026",numer:32},
+  ]},
+  { pytanie:"Szkodnik przedstawiony na ilustracji to", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:1},
+    {sesja:"r3_czerwiec_2025",numer:13},
+    {sesja:"r3_styczen_2022",numer:18},
+    {sesja:"r3_styczen_2023",numer:19},
+    {sesja:"r3_styczen_2025",numer:38},
+  ]},
+  { pytanie:"Automatyczne poidła dzwonowe przeznaczone są do pojenia", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:2},
+    {sesja:"r3_czerwiec_2024",numer:32},
+    {sesja:"r3_styczen_2022",numer:29},
+  ]},
+  { pytanie:"Nasiona przedstawione na ilustracji należą do pasz", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:3},
+    {sesja:"r3_styczen_2022",numer:10},
+  ]},
+  { pytanie:"Przedstawiona kolejność następujących po sobie zespołów uprawek poprzedza siew", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:4},
+    {sesja:"r3_czerwiec_2024",numer:19},
+    {sesja:"r3_styczen_2022",numer:9},
+  ]},
+  { pytanie:"Oblicz, jaką ilość azotu należy zastosować w uprawie 1 hektara kukurydzy na kiszonkę z cał", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:5},
+    {sesja:"r3_czerwiec_2024",numer:11},
+    {sesja:"r3_styczen_2022",numer:24},
+  ]},
+  { pytanie:"Kolczyk przedstawiony na ilustracji przeznaczony jest do oznakowania", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:6},
+    {sesja:"r3_czerwiec_2024",numer:27},
+    {sesja:"r3_styczen_2022",numer:13},
+  ]},
+  { pytanie:"Który wariant zapewnia optymalne warunki podkiełkowania sadzeniaków?", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:7},
+    {sesja:"r3_czerwiec_2024",numer:30},
+    {sesja:"r3_styczen_2022",numer:36},
+  ]},
+  { pytanie:"W celu ograniczenia strat ziemniaków powodowanych przez choroby okresu przechowywania nale", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:8},
+    {sesja:"r3_styczen_2022",numer:33},
+  ]},
+  { pytanie:"Gleby piaszczysto-gliniaste o odczynie lekko kwaśnym są odpowiednie do uprawy", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:9},
+    {sesja:"r3_czerwiec_2024",numer:18},
+    {sesja:"r3_styczen_2022",numer:16},
+  ]},
+  { pytanie:"Wiatr odgrywa pozytywną rolę przede wszystkim w okresie kwitnienia", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:10},
+    {sesja:"r3_czerwiec_2024",numer:13},
+    {sesja:"r3_styczen_2022",numer:2},
+  ]},
+  { pytanie:"Na opakowaniu jaj przeznaczonych do sprzedaży strzałka wskazuje oznaczenie", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:11},
+    {sesja:"r3_czerwiec_2024",numer:8},
+  ]},
+  { pytanie:"Zdrowym, dorosłym koniom należy podawać ziarno owsa", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:12},
+    {sesja:"r3_styczen_2022",numer:1},
+  ]},
+  { pytanie:"Ilustracja przedstawia kury rasy", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:13},
+    {sesja:"r3_czerwiec_2024",numer:26},
+    {sesja:"r3_styczen_2022",numer:26},
+  ]},
+  { pytanie:"Celem otoczkowania nasion buraków cukrowych jest", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:14},
+    {sesja:"r3_czerwiec_2024",numer:28},
+    {sesja:"r3_styczen_2022",numer:11},
+  ]},
+  { pytanie:"Tuleja o barwie żółtopomarańczowej, przedstawiona na ilustracji, została wykonana", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:15},
+    {sesja:"r3_czerwiec_2024",numer:40},
+  ]},
+  { pytanie:"Źrebięta od klaczy odsadza się w wieku", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:16},
+    {sesja:"r3_czerwiec_2024",numer:17},
+    {sesja:"r3_styczen_2022",numer:37},
+  ]},
+  { pytanie:"Laboratoryjna ocena wartości siewnej nasion obejmuje oznaczenie", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:17},
+    {sesja:"r3_czerwiec_2024",numer:25},
+    {sesja:"r3_styczen_2022",numer:35},
+  ]},
+  { pytanie:"Pokazane na ilustracji koło nosowe założono krowie w celu", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:18},
+    {sesja:"r3_czerwiec_2024",numer:3},
+    {sesja:"r3_styczen_2022",numer:23},
+  ]},
+  { pytanie:"Przy sprzedaży ziarna pszenicy do młyna, wadą dyskwalifikującą jest", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:22},
+    {sesja:"r3_czerwiec_2024",numer:9},
+    {sesja:"r3_styczen_2022",numer:21},
+  ]},
+  { pytanie:"Ilustracja przedstawia owcę w typie użytkowym", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:23},
+    {sesja:"r3_styczen_2022",numer:32},
+  ]},
+  { pytanie:"Wiosną, w celu przyspieszenia rozpoczęcia wegetacji ozimin najlepiej zastosować nawożenie ", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:24},
+    {sesja:"r3_styczen_2022",numer:34},
+  ]},
+  { pytanie:"Skuteczną metodą zwalczania wołka zbożowego w napełnionym silosie jest", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:25},
+    {sesja:"r3_czerwiec_2024",numer:20},
+    {sesja:"r3_styczen_2022",numer:12},
+  ]},
+  { pytanie:"Rozstaw kół w ciągniku, przeznaczonym do zabiegów pielęgnacyjnych wykonywanych w uprawie b", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:26},
+    {sesja:"r3_czerwiec_2024",numer:36},
+  ]},
+  { pytanie:"Najlepsze warunki dobrostanu krów mlecznych zapewnia obora", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:27},
+    {sesja:"r3_czerwiec_2024",numer:34},
+    {sesja:"r3_styczen_2022",numer:20},
+  ]},
+  { pytanie:"Najmniejsze wymagania glebowe wśród roślin motylkowatych drobnonasiennych posiadają", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:28},
+    {sesja:"r3_czerwiec_2024",numer:21},
+    {sesja:"r3_styczen_2022",numer:17},
+  ]},
+  { pytanie:"W rolnictwie dyrektywę azotanową stosuje się w celu", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:29},
+    {sesja:"r3_czerwiec_2024",numer:2},
+    {sesja:"r3_styczen_2022",numer:40},
+  ]},
+  { pytanie:"Na schemacie czaszki ogiera literą X oznaczono", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:30},
+    {sesja:"r3_styczen_2022",numer:8},
+  ]},
+  { pytanie:"Przed rozpoczęciem wybierania gnojowicy ze zbiornika należy ją", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:31},
+    {sesja:"r3_czerwiec_2024",numer:15},
+    {sesja:"r3_styczen_2022",numer:15},
+  ]},
+  { pytanie:"Zapotrzebowanie pokarmowe lochy karmiącej zależy od", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:32},
+    {sesja:"r3_czerwiec_2024",numer:39},
+    {sesja:"r3_styczen_2022",numer:19},
+  ]},
+  { pytanie:"Określ optymalną temperaturę dla lochy w laktacji przebywającej w kojcu porodowym.", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:33},
+    {sesja:"r3_czerwiec_2024",numer:1},
+    {sesja:"r3_styczen_2022",numer:4},
+  ]},
+  { pytanie:"Mechaniczne zwalczanie chwastów w uprawie pszenicy jarej należy wykonać w fazie", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:34},
+    {sesja:"r3_czerwiec_2024",numer:4},
+    {sesja:"r3_styczen_2022",numer:39},
+  ]},
+  { pytanie:"Wysokość położenia belki opryskiwacza nad opryskiwaną powierzchnią zależy od", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:35},
+    {sesja:"r3_czerwiec_2024",numer:24},
+  ]},
+  { pytanie:"Ilustracja przedstawia połączenie", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:36},
+    {sesja:"r3_czerwiec_2024",numer:5},
+  ]},
+  { pytanie:"Główny proces trawienia włókna u konia odbywa się w", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:37},
+    {sesja:"r3_czerwiec_2024",numer:38},
+    {sesja:"r3_styczen_2022",numer:6},
+  ]},
+  { pytanie:"Wiosenną pielęgnację użytków zielonych położonych na glebach organicznych i silnie próchni", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:38},
+    {sesja:"r3_czerwiec_2024",numer:31},
+    {sesja:"r3_styczen_2022",numer:31},
+  ]},
+  { pytanie:"Zwiększenie przyczepności kół napędowych ciągnika można osiągnąć przez", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:39},
+    {sesja:"r3_czerwiec_2024",numer:37},
+    {sesja:"r3_styczen_2022",numer:27},
+  ]},
+  { pytanie:"Zaobserwowane zachowanie i objawy u konia użytego do pracy po kilkudniowym odpoczynku wska", wystapienia:[
+    {sesja:"r3_czerwiec_2022",numer:40},
+    {sesja:"r3_czerwiec_2024",numer:14},
+    {sesja:"r3_styczen_2022",numer:7},
+  ]},
+  { pytanie:"Nasiona przeznaczone do siewu w gospodarstwie ekologicznym mogą być", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:1},
+    {sesja:"r3_styczen_2021",numer:17},
+  ]},
+  { pytanie:"Określ termin pierwszej kontroli skuteczności inseminacji (na podstawie objawów rui u loch", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:2},
+    {sesja:"r3_styczen_2021",numer:37},
+  ]},
+  { pytanie:"Zalecany zakres ciśnień roboczych na skali manometru opryskiwacza wskazuje kolor", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:3},
+    {sesja:"r3_styczen_2021",numer:15},
+  ]},
+  { pytanie:"Gorączka, gwałtowny spadek mleczności oraz pęcherze na błonie śluzowej jamy gębowej, skórz", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:4},
+    {sesja:"r3_styczen_2021",numer:16},
+  ]},
+  { pytanie:"Przygotowanie maszyn i narzędzi uprawowych do przechowania posezonowego jest wystarczające", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:5},
+    {sesja:"r3_styczen_2021",numer:33},
+  ]},
+  { pytanie:"Największe zapotrzebowanie ziemniaków na wodę w okresie wegetacji występuje w fazie", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:6},
+    {sesja:"r3_styczen_2021",numer:21},
+  ]},
+  { pytanie:"Jajo kurze konsumpcyjne różni się od wylęgowego", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:7},
+    {sesja:"r3_styczen_2021",numer:30},
+  ]},
+  { pytanie:"Wskaż roślinę odpowiednią do uprawy na glebach żyznych, o uregulowanych stosunkach wodno-p", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:8},
+    {sesja:"r3_styczen_2021",numer:22},
+  ]},
+  { pytanie:"Zdjęcie przedstawia buhaja rasy", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:9},
+    {sesja:"r3_styczen_2021",numer:11},
+  ]},
+  { pytanie:"Wysoka zawartość włókna w dawce pokarmowej zwierząt gospodarskich, najbardziej ogranicza s", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:10},
+    {sesja:"r3_styczen_2021",numer:26},
+  ]},
+  { pytanie:"Oblicz maksymalną ilość mocznika pastewnego w dawce dla krowy o masie ciała 600 kg, jeśli ", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:11},
+    {sesja:"r3_styczen_2021",numer:28},
+  ]},
+  { pytanie:"Zamieszczone przyrządy przeznaczone są do zabiegów wykonywanych w pielęgnacji", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:12},
+    {sesja:"r3_styczen_2021",numer:9},
+  ]},
+  { pytanie:"W celu wzbogacenia dawki pokarmowej w składniki mineralne i witaminy należy zastosować", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:13},
+    {sesja:"r3_styczen_2021",numer:24},
+  ]},
+  { pytanie:"Oblicz maksymalną liczbę brojlerów kurzych w wieku 6 tygodni, zapewniającą dobrostan ptakó", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:14},
+    {sesja:"r3_styczen_2021",numer:6},
+  ]},
+  { pytanie:"Określ optymalną temperaturę w kojcu dla warchlaków odsadzonych w 35 dniu życia.", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:15},
+    {sesja:"r3_styczen_2021",numer:10},
+  ]},
+  { pytanie:"Poidło przeznaczone jest do samoobsługowego pojenia", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:16},
+    {sesja:"r3_styczen_2021",numer:19},
+  ]},
+  { pytanie:"Stosowanie w żywieniu bydła, śrutowanego lub gniecionego ziarna zbóż i nasion roślin strąc", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:17},
+    {sesja:"r3_styczen_2021",numer:20},
+  ]},
+  { pytanie:"Skracanie ogonków u prosiąt powinno się wykonywać", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:18},
+    {sesja:"r3_styczen_2021",numer:36},
+  ]},
+  { pytanie:"Desykację roślin motylkowatych grubonasiennych przeprowadza się w celu", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:19},
+    {sesja:"r3_styczen_2021",numer:8},
+  ]},
+  { pytanie:"Zbyt intensywne nawożenie trwałych użytków zielonych, zwłaszcza azotem, może spowodować w ", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:20},
+    {sesja:"r3_styczen_2021",numer:4},
+  ]},
+  { pytanie:"Które narzędzie przedstawione na rysunku stosowane jest do mechanicznego zwalczania chwast", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:21},
+    {sesja:"r3_styczen_2021",numer:23},
+  ]},
+  { pytanie:"Użytkowanie rozpłodowe ogierów ras gorącokrwistych rozpoczyna się w wieku", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:22},
+    {sesja:"r3_styczen_2021",numer:29},
+  ]},
+  { pytanie:"Sianokiszonka z traw łąkowych należy do pasz", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:23},
+    {sesja:"r3_styczen_2021",numer:25},
+  ]},
+  { pytanie:"Obniżenie normy wysiewu ziarna zbóż, a tym samym mniejsza liczba źdźbeł, powoduje", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:24},
+    {sesja:"r3_styczen_2021",numer:7},
+  ]},
+  { pytanie:"Oblicz ilość suchej masy w dawce pokarmowej dla krowy o masie ciała 600 kg, której dzienna", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:25},
+    {sesja:"r3_styczen_2021",numer:32},
+  ]},
+  { pytanie:"Orkę głęboką wykonuje się", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:26},
+    {sesja:"r3_styczen_2021",numer:1},
+  ]},
+  { pytanie:"Mała czarna mucha, której larwy podgryzają liść sercowy zbóż, to", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:27},
+    {sesja:"r3_styczen_2021",numer:3},
+  ]},
+  { pytanie:"W danym roku kalendarzowym, termin na dokonanie spisu bydła przybywającego w siedzibie sta", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:28},
+    {sesja:"r3_styczen_2021",numer:18},
+  ]},
+  { pytanie:"Zaletą przechowywania ziarna zbóż w silosach metalowych lejowych jest", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:29},
+    {sesja:"r3_styczen_2021",numer:5},
+  ]},
+  { pytanie:"Oblicz wskaźnik częstotliwości oproszeń lochy, której fazy cyklu rozpłodowego przedstawion", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:30},
+    {sesja:"r3_styczen_2021",numer:39},
+  ]},
+  { pytanie:"Ziarno zbóż stosowane w żywieniu trzody chlewnej należy przed skarmianiem", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:31},
+    {sesja:"r3_styczen_2021",numer:35},
+  ]},
+  { pytanie:"Przedstawione na rysunku narzędzie jest przeznaczone do", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:32},
+    {sesja:"r3_styczen_2021",numer:40},
+  ]},
+  { pytanie:"Wskaż zestaw gazów, których stężenie w budynkach inwentarskich jest normowane i należy utr", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:33},
+    {sesja:"r3_styczen_2021",numer:27},
+  ]},
+  { pytanie:"Przyczyną nieprawidłowego działania systemu odwadniania za pomocą rowów otwartych może być", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:34},
+    {sesja:"r3_styczen_2021",numer:13},
+  ]},
+  { pytanie:"Na podstawie danych zawartych w tabeli, wskaż dopuszczalne terminy stosowania gnojowicy na", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:35},
+    {sesja:"r3_styczen_2021",numer:14},
+  ]},
+  { pytanie:"Ogiery hodowlane powinny być utrzymywane", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:36},
+    {sesja:"r3_styczen_2021",numer:38},
+  ]},
+  { pytanie:"Wskaż zgodną z budową kolejność narządów w układzie pokarmowym.", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:37},
+    {sesja:"r3_styczen_2021",numer:34},
+  ]},
+  { pytanie:"W uprawie pszenicy jarej nawozy azotowe stosuje się w dwóch dawkach. Przedsiewnie zastosow", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:38},
+    {sesja:"r3_styczen_2021",numer:2},
+  ]},
+  { pytanie:"W jajnikach samic przebiega proces", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:39},
+    {sesja:"r3_styczen_2021",numer:12},
+  ]},
+  { pytanie:"Przedstawiony zabieg oceny materiału siewnego z własnego rozmnożenia pozwala określić", wystapienia:[
+    {sesja:"r3_czerwiec_2023",numer:40},
+    {sesja:"r3_styczen_2021",numer:31},
+  ]},
+  { pytanie:"W celu przykrycia nasion po siewie stosuje się brony", wystapienia:[
+    {sesja:"r3_czerwiec_2024",numer:7},
+    {sesja:"r3_styczen_2022",numer:14},
+  ]},
+  { pytanie:"Który nawóz można stosować dolistnie, łącznie z pestycydami?", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:1},
+    {sesja:"r3_styczen_2023",numer:22},
+    {sesja:"r3_styczen_2025",numer:23},
+  ]},
+  { pytanie:"W celu utrzymania przepustowości rowu melioracyjnego przedstawionego na ilustracji należy", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:2},
+    {sesja:"r3_styczen_2023",numer:12},
+    {sesja:"r3_styczen_2025",numer:24},
+  ]},
+  { pytanie:"Przegląd techniczny ciągnika, który powinien być najczęściej wykonywany to", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:3},
+    {sesja:"r3_styczen_2023",numer:40},
+    {sesja:"r3_styczen_2025",numer:30},
+  ]},
+  { pytanie:"Paszą objętościową jest", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:4},
+    {sesja:"r3_styczen_2023",numer:23},
+    {sesja:"r3_styczen_2025",numer:33},
+  ]},
+  { pytanie:"Na ilustracji przedstawiono elementy", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:5},
+    {sesja:"r3_styczen_2023",numer:39},
+    {sesja:"r3_styczen_2025",numer:28},
+  ]},
+  { pytanie:"Oblicz wartość sprzedaży brutto 40 sztuk jagniąt o masie ciała 45 kg/szt., jeżeli cena net", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:6},
+    {sesja:"r3_styczen_2023",numer:36},
+    {sesja:"r3_styczen_2025",numer:36},
+  ]},
+  { pytanie:"Na glebach ciężkich, w celu poprawy warunków wodno-powietrznych, należy zastosować", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:7},
+    {sesja:"r3_styczen_2023",numer:14},
+    {sesja:"r3_styczen_2025",numer:7},
+  ]},
+  { pytanie:"Określ głębokość siewu pszenicy na podstawie zamieszczonego zestawienia.", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:8},
+    {sesja:"r3_styczen_2023",numer:3},
+    {sesja:"r3_styczen_2025",numer:37},
+  ]},
+  { pytanie:"Rasy przeżuwaczy użytkowane w kierunku mlecznym to:", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:9},
+    {sesja:"r3_styczen_2023",numer:15},
+    {sesja:"r3_styczen_2025",numer:22},
+  ]},
+  { pytanie:"Określ dawkę cieczy roboczej dla opryskiwacza, w którym zastosowano rozpylacze żółte (rozm", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:10},
+    {sesja:"r3_styczen_2023",numer:33},
+    {sesja:"r3_styczen_2025",numer:34},
+  ]},
+  { pytanie:"Określ ustawienie dźwigni skrzyni przekładniowej oraz bieg przekładni bezstopniowej przy w", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:11},
+    {sesja:"r3_styczen_2023",numer:38},
+    {sesja:"r3_styczen_2025",numer:5},
+  ]},
+  { pytanie:"Maszyna przedstawiona na ilustracji służy do", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:12},
+    {sesja:"r3_styczen_2023",numer:26},
+    {sesja:"r3_styczen_2025",numer:2},
+  ]},
+  { pytanie:"Na podstawie danych zawartych w tabeli, oblicz potrzebną ilość wapnia w czystym składniku ", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:14},
+    {sesja:"r3_styczen_2023",numer:10},
+    {sesja:"r3_styczen_2025",numer:3},
+  ]},
+  { pytanie:"Który z dostępnych w gospodarstwie środków chemicznej ochrony roślin stosuje się w uprawie", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:15},
+    {sesja:"r3_styczen_2023",numer:29},
+    {sesja:"r3_styczen_2025",numer:31},
+  ]},
+  { pytanie:"Leukocyty są odpowiedzialne w organizmie zwierząt za", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:16},
+    {sesja:"r3_styczen_2023",numer:17},
+    {sesja:"r3_styczen_2025",numer:15},
+  ]},
+  { pytanie:"Wskaż odpowiednie zmianowanie dla gospodarstwa położonego na glebach lekkich.", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:17},
+    {sesja:"r3_styczen_2023",numer:7},
+    {sesja:"r3_styczen_2025",numer:39},
+  ]},
+  { pytanie:"Wskaż odmianę kukurydzy o najdłuższym okresie wegetacji.", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:18},
+    {sesja:"r3_styczen_2023",numer:18},
+    {sesja:"r3_styczen_2025",numer:32},
+  ]},
+  { pytanie:"Oblicz zapotrzebowanie na paszę dla brojlera o masie ciała 2,1 kg, jeżeli na 1 kg jego prz", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:19},
+    {sesja:"r3_styczen_2023",numer:1},
+    {sesja:"r3_styczen_2025",numer:25},
+  ]},
+  { pytanie:"Na podstawie informacji podanych na etykiecie-instrukcji stosowania zaprawy nasiennej obli", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:20},
+    {sesja:"r3_styczen_2023",numer:8},
+    {sesja:"r3_styczen_2025",numer:18},
+  ]},
+  { pytanie:"Przedstawione na ilustracji zmiany na liściach kukurydzy wskazują na niedobór", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:21},
+    {sesja:"r3_styczen_2023",numer:28},
+    {sesja:"r3_styczen_2025",numer:10},
+  ]},
+  { pytanie:"Fitting wykonywany na zwierzętach obejmuje swoim zakresem", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:22},
+    {sesja:"r3_styczen_2023",numer:27},
+    {sesja:"r3_styczen_2025",numer:11},
+  ]},
+  { pytanie:"Paszporty dla koni huculskich wydaje", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:24},
+    {sesja:"r3_styczen_2023",numer:16},
+    {sesja:"r3_styczen_2025",numer:27},
+  ]},
+  { pytanie:"Wałek skrzyni biegów wykonany jest", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:25},
+    {sesja:"r3_styczen_2023",numer:32},
+    {sesja:"r3_styczen_2025",numer:17},
+  ]},
+  { pytanie:"Wskaż działania dotyczące poprawy funkcjonowania urządzeń wodociągowych, które należy podj", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:26},
+    {sesja:"r3_styczen_2023",numer:37},
+    {sesja:"r3_styczen_2025",numer:19},
+  ]},
+  { pytanie:"W przypadku wystąpienia w budynkach dla drobiu piórojadów, należy w celu ich zlikwidowania", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:27},
+    {sesja:"r3_styczen_2023",numer:34},
+    {sesja:"r3_styczen_2025",numer:13},
+  ]},
+  { pytanie:"Korzystając z danych zawartych w tabeli, określ dzienną dawkę energii oraz białka, które p", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:28},
+    {sesja:"r3_styczen_2023",numer:2},
+    {sesja:"r3_styczen_2025",numer:6},
+  ]},
+  { pytanie:"Określ datę odsadzenia prosiąt od lochy, która wyprosiła się 20 lipca, jeżeli prosięta prz", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:29},
+    {sesja:"r3_styczen_2023",numer:25},
+    {sesja:"r3_styczen_2025",numer:4},
+  ]},
+  { pytanie:"W przypadku zgubienia kolczyka przez kozę kupioną w Holandii hodowca powinien", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:30},
+    {sesja:"r3_styczen_2023",numer:21},
+    {sesja:"r3_styczen_2025",numer:9},
+  ]},
+  { pytanie:"Określ minimalną powierzchnię kojca dla tucznika o masie ciała 80 kg zapewniającą dobrosta", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:31},
+    {sesja:"r3_styczen_2023",numer:20},
+    {sesja:"r3_styczen_2025",numer:8},
+  ]},
+  { pytanie:"W gospodarstwie utrzymywanych jest 60 krów. Jedna krowa produkuje w ciągu roku 10 t oborni", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:32},
+    {sesja:"r3_styczen_2023",numer:6},
+    {sesja:"r3_styczen_2025",numer:21},
+  ]},
+  { pytanie:"Obsada zwierząt w gospodarstwach ekologicznych nie powinna przekraczać 2 SD/1 ha. Określ, ", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:33},
+    {sesja:"r3_styczen_2023",numer:13},
+    {sesja:"r3_styczen_2025",numer:40},
+  ]},
+  { pytanie:"Urządzenie przedstawione na ilustracji służy do przetwarzania", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:34},
+    {sesja:"r3_styczen_2023",numer:11},
+    {sesja:"r3_styczen_2025",numer:29},
+  ]},
+  { pytanie:"Przenośnik typu Delta jest wykorzystywany", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:35},
+    {sesja:"r3_styczen_2023",numer:9},
+    {sesja:"r3_styczen_2025",numer:16},
+  ]},
+  { pytanie:"Staw pęcinowy jest usytuowany", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:36},
+    {sesja:"r3_styczen_2023",numer:31},
+    {sesja:"r3_styczen_2025",numer:26},
+  ]},
+  { pytanie:"Objętość silosu potrzebnego do zmagazynowania 6000 dt, jeżeli 1 m3 kiszonki waży około 650", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:37},
+    {sesja:"r3_styczen_2023",numer:30},
+    {sesja:"r3_styczen_2025",numer:20},
+  ]},
+  { pytanie:"Do zwalczania perzu metodą chemiczną stosuje się", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:38},
+    {sesja:"r3_styczen_2023",numer:35},
+    {sesja:"r3_styczen_2025",numer:35},
+  ]},
+  { pytanie:"Przedstawione logo umieszczone na etykiecie opakowania ziemniaków oznacza, że", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:39},
+    {sesja:"r3_styczen_2023",numer:24},
+    {sesja:"r3_styczen_2025",numer:12},
+  ]},
+  { pytanie:"W oparciu o dane zawarte w tabeli określ maksymalną temperaturę transportu mleka surowego ", wystapienia:[
+    {sesja:"r3_czerwiec_2025",numer:40},
+    {sesja:"r3_styczen_2023",numer:4},
+    {sesja:"r3_styczen_2025",numer:1},
+  ]},
+];
+/* ========== DANE ========== */
+let N = 2, X = 2;
+let queue = [], mastered = new Set(), needPerQ = {}, gotPerQ = {};
+let currentOdp = null, totalQuestions = 0;
+
+window.onload = function() {
+  totalQuestions = PYTANIA.length;
+  var dupCount = DUPLIKATY.length;
+  document.getElementById('stat-pytania').textContent =
+    'Baza: ' + totalQuestions + ' unikalnych pytan z 12 sesji egzaminacyjnych';
+  document.getElementById('lbl-dup-count').textContent = dupCount;
+  budujTabeleDuplikatow();
+};
+
+/* ========== QUIZ ========== */
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function startQuiz() {
+  N = Math.max(1, parseInt(document.getElementById('inp-n').value) || 2);
+  X = Math.max(1, parseInt(document.getElementById('inp-x').value) || 2);
+  queue = []; mastered = new Set(); needPerQ = {}; gotPerQ = {};
+  PYTANIA.forEach(function(_, i) {
+    needPerQ[i] = N; gotPerQ[i] = 0;
+    for (var r = 0; r < N; r++) queue.push(i);
+  });
+  shuffle(queue);
+  document.getElementById('ekran-start').style.display = 'none';
+  document.getElementById('ekran-quiz').style.display  = '';
+  pokazPytanie();
+}
+
+function pokazPytanie() {
+  if (queue.length === 0) { pokazKoniec(); return; }
+  var qi = queue[0], q = PYTANIA[qi];
+  document.getElementById('tresc-pyt').innerHTML      = q.pytanie;
+  document.getElementById('feedback').style.display   = 'none';
+  document.getElementById('wraca-info').style.display = 'none';
+  document.getElementById('btn-dalej').disabled       = true;
+  document.getElementById('lbl-meta').innerHTML       =
+    '<span>' + q.zrodlo + '</span><br><span style="color:#4a5568;font-weight:600">pyt. ' + q.numer + '</span>';
+  aktualizujPasek();
+  var odp = q.odpowiedzi.slice().sort(function() { return Math.random() - 0.5; });
+  var lista = document.getElementById('odp-lista');
+  lista.innerHTML = '';
+  odp.forEach(function(o, i) {
+    var btn = document.createElement('button');
+    btn.className = 'btn-odp';
+    btn.innerHTML = '<span class="litera">' + String.fromCharCode(65+i) + '</span><span>' + o.tekst + '</span>';
+    btn.onclick = (function(oi, op, oodp) {
+      return function() { wybierzOdp(qi, oi, op, oodp); };
+    })(i, o.poprawna, odp);
+    lista.appendChild(btn);
+  });
+  currentOdp = null;
+}
+
+function wybierzOdp(qi, wybranyIdx, czyPoprawna, odp) {
+  document.querySelectorAll('.btn-odp').forEach(function(b, i) {
+    b.disabled = true;
+    if (odp[i].poprawna) b.classList.add('poprawna');
+    else if (i === wybranyIdx) b.classList.add('zla');
+  });
+  var fb = document.getElementById('feedback');
+  var wi = document.getElementById('wraca-info');
+  if (czyPoprawna) {
+    fb.textContent = 'Poprawnie!'; fb.className = 'feedback ok'; wi.style.display = 'none';
+  } else {
+    var dobra = odp.find(function(o) { return o.poprawna; });
+    fb.textContent = 'Niepoprawnie. Prawidlowa: ' + dobra.tekst;
+    fb.className = 'feedback nok';
+    wi.textContent = 'Pytanie wroci ' + X + ' razy pozniej do kolejki.';
+    wi.style.display = '';
+  }
+  fb.style.display = '';
+  currentOdp = { poprawna: czyPoprawna, qi: qi };
+  document.getElementById('btn-dalej').disabled = false;
+}
+
+function nastepne() {
+  if (!currentOdp) return;
+  var poprawna = currentOdp.poprawna, qi = currentOdp.qi;
+  queue.shift();
+  if (poprawna) {
+    gotPerQ[qi]++;
+    if (gotPerQ[qi] >= needPerQ[qi]) mastered.add(qi);
+  } else {
+    needPerQ[qi] += X;
+    for (var k = 0; k < X; k++) {
+      var minPos = Math.min(4, queue.length);
+      var pos = minPos + Math.floor(Math.random() * Math.max(1, queue.length - minPos + 1));
+      queue.splice(pos, 0, qi);
+    }
+  }
+  if (queue.length === 0) pokazKoniec(); else pokazPytanie();
+}
+
+function aktualizujPasek() {
+  var proc = totalQuestions > 0 ? Math.round((mastered.size / totalQuestions) * 100) : 0;
+  document.getElementById('pasek').style.width         = proc + '%';
+  document.getElementById('lbl-opanowane').textContent = 'Opanowane: ' + mastered.size + ' / ' + totalQuestions;
+  document.getElementById('lbl-kolejka').textContent   = 'W kolejce: ' + queue.length;
+}
+
+function pokazKoniec() {
+  document.getElementById('ekran-quiz').style.display   = 'none';
+  document.getElementById('ekran-koniec').style.display = '';
+  document.getElementById('kon-liczba').textContent     = totalQuestions;
+  document.getElementById('kon-opis').textContent       =
+    'Opanowales wszystkie ' + totalQuestions + ' pytan! Sesja zakonczona.';
+}
+
+function restartStart() {
+  document.getElementById('ekran-koniec').style.display = 'none';
+  document.getElementById('ekran-start').style.display  = '';
+}
+
+/* ========== MODAL DUPLIKATOW ========== */
+var _dupRows = [];
+
+function budujTabeleDuplikatow() {
+  var tbody = document.getElementById('dup-tbody');
+  _dupRows = [];
+  DUPLIKATY.forEach(function(d, i) {
+    var tr = document.createElement('tr');
+    var badgeClass = d.wystapienia.length >= 5 ? 'c3' : (d.wystapienia.length >= 3 ? 'c2' : '');
+    var sesjeHtml = d.wystapienia.map(function(w) {
+      return '<span class="badge-sesja">' + w.sesja + ' <b>&#35;' + w.numer + '</b></span>';
+    }).join('');
+    tr.innerHTML =
+      '<td>' + (i+1) + '</td>' +
+      '<td>' + d.pytanie + '</td>' +
+      '<td style="text-align:center"><span class="badge-count ' + badgeClass + '">' + d.wystapienia.length + '</span></td>' +
+      '<td>' + sesjeHtml + '</td>';
+    tr.dataset.text = d.pytanie.toLowerCase();
+    tbody.appendChild(tr);
+    _dupRows.push(tr);
+  });
+  aktualizujStatsDup();
+}
+
+function filtrujDuplikaty() {
+  var q = document.getElementById('dup-search').value.toLowerCase().trim();
+  var widoczne = 0;
+  _dupRows.forEach(function(tr) {
+    var ukryj = q && tr.dataset.text.indexOf(q) === -1;
+    tr.classList.toggle('hidden', ukryj);
+    if (!ukryj) widoczne++;
+  });
+  aktualizujStatsDup(widoczne);
+}
+
+function aktualizujStatsDup(widoczne) {
+  var total = DUPLIKATY.length;
+  var txt = 'Lacznie ' + total + ' pytan wystepuje w wiecej niz 1 sesji';
+  if (widoczne !== undefined && widoczne !== total) txt += ' (pokazano: ' + widoczne + ')';
+  document.getElementById('dup-stats').textContent = txt;
+}
+
+function pokazDuplikaty() {
+  document.getElementById('dup-search').value = '';
+  filtrujDuplikaty();
+  document.getElementById('modal-dup').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function zamknijModal() {
+  document.getElementById('modal-dup').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') zamknijModal();
+});
+
+/* ========== CSV ========== */
+function pobierzCsv() {
+  var rows = ['"Lp";"Tresc pytania";"A";"B";"C";"D";"Poprawna";"Sesja";"Nr pyt.";"Wystapienia";"Wszystkie sesje"'];
+  PYTANIA.forEach(function(q, i) {
+    var abcd = ['','','',''], popr = '';
+    q.odpowiedzi.forEach(function(a, j) {
+      if (j < 4) { abcd[j] = a.tekst.replace(/"/g,'""'); if (a.poprawna) popr = String.fromCharCode(65+j); }
+    });
+    // Znajdz wystapienia w DUPLIKATY
+    var dupEntry = DUPLIKATY.find(function(d) { return d.pytanie && q.pytanie.indexOf(d.pytanie.substring(0,40)) !== -1; });
+    var liczbaSesji = dupEntry ? dupEntry.wystapienia.length : 1;
+    var allSesje   = dupEntry ? dupEntry.wystapienia.map(function(w){ return w.sesja+':'+w.numer; }).join(' | ') : q.zrodlo+':'+q.numer;
+    var tresc = q.pytanie.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().substring(0,150).replace(/"/g,'""');
+    rows.push('"'+(i+1)+'";'+
+      '"'+tresc+'";'+
+      '"'+abcd[0]+'";'+
+      '"'+abcd[1]+'";'+
+      '"'+abcd[2]+'";'+
+      '"'+abcd[3]+'";'+
+      '"'+popr+'";'+
+      '"'+q.zrodlo+'";'+
+      '"'+q.numer+'";'+
+      '"'+liczbaSesji+'";'+
+      '"'+allSesje+'"');
+  });
+  var blob = new Blob(['ď»ż'+rows.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pytania_r3.csv';
+  a.click();
+}
+</script>
+</body>
+</html>
